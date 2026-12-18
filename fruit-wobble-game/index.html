@@ -43,7 +43,19 @@
   body[data-world="9"] { --world-bg: url("bg/world-09.svg"); }
   body[data-world="10"] { --world-bg: url("bg/world-10.svg"); }
   /* Wide screens: the art is portrait, so keep the lower scenery in view instead of the middle band. */
-  @media (min-aspect-ratio: 1/1) { body { background-position: center 82%; } }
+  /* Wide screens use landscape versions of the same scenes, composed around the centre column. */
+  @media (min-aspect-ratio: 5/4) {
+    body[data-world="1"] { --world-bg: url("bg/world-01-wide.svg"); }
+    body[data-world="2"] { --world-bg: url("bg/world-02-wide.svg"); }
+    body[data-world="3"] { --world-bg: url("bg/world-03-wide.svg"); }
+    body[data-world="4"] { --world-bg: url("bg/world-04-wide.svg"); }
+    body[data-world="5"] { --world-bg: url("bg/world-05-wide.svg"); }
+    body[data-world="6"] { --world-bg: url("bg/world-06-wide.svg"); }
+    body[data-world="7"] { --world-bg: url("bg/world-07-wide.svg"); }
+    body[data-world="8"] { --world-bg: url("bg/world-08-wide.svg"); }
+    body[data-world="9"] { --world-bg: url("bg/world-09-wide.svg"); }
+    body[data-world="10"] { --world-bg: url("bg/world-10-wide.svg"); }
+  }
 
 
   /* Vignette overlay — sits above scene but below content. Pulls the eye centerward. */
@@ -3084,10 +3096,10 @@
   }
   #vignette, #grain, #sceneFade, #picnicBlanket, #blanketShadow { display: none !important; }
 
-  /* Bowl: a dark well with a warm lantern rim */
+  /* Bowl: tinted glass with a warm lantern rim — the world shows through behind the fruit */
   #jar-wrap {
-    background: radial-gradient(circle at 50% 40%, #2E3863 0%, var(--ld-bowl) 70%);
-    box-shadow: 0 0 0 4px var(--ld-amber), 0 0 34px rgba(242,183,107,0.28), inset 0 -22px 36px rgba(18,22,46,0.55);
+    background: radial-gradient(circle at 50% 40%, rgba(46,56,99,0.30) 0%, rgba(30,37,66,0.46) 75%);
+    box-shadow: 0 0 0 4px var(--ld-amber), 0 0 34px rgba(242,183,107,0.28), inset 0 -22px 36px rgba(18,22,46,0.30);
     width: min(88vw, 520px);
   }
   #jar-wrap::before, #jar-wrap::after { display: none; }
