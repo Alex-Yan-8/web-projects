@@ -605,7 +605,18 @@
     box-shadow: 0 2px 0 #1f7fb0, 0 4px 6px rgba(0,0,0,0.2);
   }
 
-  #restartBtn, #soundBtn {
+  #backBtn {
+    background: linear-gradient(180deg, #c8d2e8, #8a96b8);
+    font-size: 18px;
+    box-shadow: 0 4px 0 #56608a, 0 6px 8px rgba(0,0,0,0.2);
+  }
+  #backBtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #56608a, 0 4px 6px rgba(0,0,0,0.2); }
+  /* The wordmark wrapped onto two lines and crowded the in-game header (it lives on the home
+     screen) — the level tag carries the context here instead. */
+  #header #title { display: none; }
+  #levelTag { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 620px) { #levelTag { padding: 5px 8px; font-size: 12px; letter-spacing: 0; } }
+  #backBtn, #restartBtn, #soundBtn {
     color: #fff;
     border: 3px solid #fff;
     border-radius: 50%;
@@ -772,6 +783,18 @@
   .cashOutBtn:hover { transform: translateY(-1px); box-shadow: 0 6px 0 #c84e10, 0 8px 12px rgba(0,0,0,0.22); }
   .cashOutBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c84e10, 0 4px 6px rgba(0,0,0,0.2); }
 
+  .goalChips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .goalChipsLabel { font-size: 13px; color: #3a4566; font-weight: 800; min-width: 72px; margin-right: 4px; }
+  .goalChip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px 4px 7px; border-radius: 14px;
+    background: #eef2fb; border: 2px solid #d5ddf0;
+    color: #3a4566; font-weight: 900; font-size: 13px; line-height: 1; white-space: nowrap;
+  }
+  .goalChip .gcIcon { font-size: 16px; }
+  .goalChip.done { background: linear-gradient(180deg, #8ddc6e, #4fbb44); border-color: #fff; color: #fff; box-shadow: 0 2px 0 #2c8a2a; }
+  .goalChip.justDone { animation: goalChipPop 0.5s ease-out; }
+  @keyframes goalChipPop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
   .animalRow {
     display: flex; align-items: center; gap: 10px;
     color: #3a4566;
@@ -1713,6 +1736,9 @@
     animation: floatUp 0.9s ease-out forwards;
     z-index: 10;
   }
+  .floatScore.big  { font-size: 38px; color: #fff3b0; }
+  .floatScore.huge { font-size: 52px; color: #ffe066; animation-duration: 1.2s;
+    text-shadow: 0 0 18px rgba(255,215,0,1), 0 4px 0 #ff5e7a, 0 7px 12px rgba(0,0,0,0.35); }
   @keyframes floatUp {
     0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
     20% { transform: translate(-50%, -10px) scale(1.15); opacity: 1; }
@@ -1741,6 +1767,7 @@
     opacity: 0;
     pointer-events: none;
   }
+  body.tipShowing #boosterRow { visibility: hidden; }
   #tutorialHint.show {
     bottom: 28px;
     opacity: 1;
@@ -1765,7 +1792,7 @@
       0 6px 0 #d8456a,
       0 8px 18px rgba(255,77,109,0.7);
     pointer-events: none;
-    z-index: 20;
+    z-index: 95; /* above every menu overlay so feedback shows on the home screen too */
     opacity: 0;
     letter-spacing: 2px;
   }
@@ -1831,6 +1858,7 @@
       0 4px 0 #d8456a;
     letter-spacing: 1px;
   }
+  #overlaySub { white-space: pre-line; }
   .overlayCard p {
     margin: 0 0 18px;
     color: #4a5670;
@@ -3014,7 +3042,8 @@
     font-family: "Nunito", "Trebuchet MS", sans-serif;
     font-weight: 900;
     font-size: 26px;
-    padding: 16px 56px;
+    padding: 14px 48px;
+    min-width: 230px;
     border-radius: 22px;
     cursor: pointer;
     box-shadow: 0 7px 0 #2c8a2a, 0 12px 16px rgba(0,0,0,0.25);
@@ -3024,26 +3053,23 @@
   }
   #playBtn:hover { transform: translateY(-2px); box-shadow: 0 9px 0 #2c8a2a, 0 14px 18px rgba(0,0,0,0.25); }
   #playBtn:active { transform: translateY(4px); box-shadow: 0 3px 0 #2c8a2a, 0 6px 10px rgba(0,0,0,0.25); }
-  #howToBtn {
-    background: none;
-    border: none;
-    color: #4a5670;
-    font-family: inherit;
-    font-weight: 700;
-    font-size: 13px;
-    text-decoration: underline;
-    cursor: pointer;
-    margin-top: 18px;
-    padding: 6px 12px;
-  }
-  #howToBtn:hover { color: #ff5e7a; }
   /* Endless + Cosmetics buttons under PLAY */
-  .homeModeRow {
-    display: flex;
+  .homeModeGrid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
     gap: 10px;
-    margin: 14px 0 0;
-    justify-content: center;
+    margin: 18px 0 0;
   }
+  .homeModeBtn .hmIcon { display: block; font-size: 24px; line-height: 1.1; }
+  .homeModeBtn .hmLabel { display: block; margin-top: 3px; }
+  .homeModeBtn.locked {
+    background: linear-gradient(180deg, #e4e8f2, #c3cad9);
+    color: #7a849c; box-shadow: 0 5px 0 #98a1b8, 0 8px 10px rgba(0,0,0,0.12);
+  }
+  .homeModeBtn.locked .hmIcon { filter: grayscale(1); opacity: 0.55; }
+  #playBtn .playMain { display: block; }
+  #playBtn .playSub { display: block; font-size: 12px; letter-spacing: 1px; font-weight: 800; opacity: 0.92; margin-top: 2px; text-shadow: none; }
+  #playBtn .playSub:empty { display: none; }
+  .homeCard .homeHidden { display: none !important; }
   .homeModeBtn {
     flex: 1;
     background: linear-gradient(180deg, #ffd866, #e8a01a);
@@ -3051,9 +3077,9 @@
     color: #5a4007;
     font-family: inherit;
     font-weight: 900;
-    font-size: 14px;
-    letter-spacing: 1px;
-    padding: 12px 8px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 9px 4px 8px;
     border-radius: 14px;
     cursor: pointer;
     box-shadow: 0 5px 0 #b97f10, 0 8px 10px rgba(0,0,0,0.18);
@@ -3195,18 +3221,19 @@
   }
 
   .homeFooterRow {
-    display: flex; gap: 8px; justify-content: center;
-    margin-top: 18px;
-    flex-wrap: wrap;
+    display: flex; gap: 6px; justify-content: center;
+    margin-top: 16px;
   }
+  .homeFooterBtn .hfIcon { display: block; font-size: 18px; line-height: 1.2; }
   .homeFooterBtn {
     background: linear-gradient(180deg, #fff, #e8eef8);
     border: 3px solid #fff;
     border-radius: 14px;
-    padding: 8px 14px;
+    padding: 6px 4px;
+    flex: 1; min-width: 0;
     font-family: inherit;
     font-weight: 800;
-    font-size: 13px;
+    font-size: 11px;
     color: #4a5670;
     cursor: pointer;
     box-shadow: 0 4px 0 rgba(120,140,180,0.45), 0 6px 8px rgba(0,0,0,0.15);
@@ -3525,6 +3552,7 @@
 <div id="app">
   <div id="playColumn">
     <div id="header">
+      <button id="backBtn" type="button" title="Back to levels" aria-label="Back to levels">←</button>
       <h1 id="title">Fruit Wobble</h1>
       <div id="levelTag">Level 1</div>
       <button id="restartBtn" type="button" title="Restart level" aria-label="Restart level">↻</button>
@@ -3621,31 +3649,26 @@
     <div class="heroFruits">
       <span>🍎</span><span>🍌</span><span>🍇</span><span>🍊</span>
     </div>
-    <button id="playBtn" type="button">PLAY</button>
-    <div class="homeModeRow">
-      <button class="homeModeBtn" id="upgradesHomeBtn" type="button">🛠️ Upgrades</button>
-      <button class="homeModeBtn" id="endlessHomeBtn" type="button">♾️ Endless</button>
-    </div>
-    <div class="homeModeRow">
-      <button class="homeModeBtn" id="cosmeticsHomeBtn" type="button">🎨 Cosmetics</button>
-      <button class="homeModeBtn" id="petsHomeBtn" type="button">🐾 Pets</button>
-    </div>
-    <div class="homeModeRow">
-      <button class="homeModeBtn" id="seasonHomeBtn" type="button">🏵️ Season</button>
-      <button class="homeModeBtn" id="prestigeHomeBtn" type="button">✨ Prestige</button>
+    <button id="playBtn" type="button"><span class="playMain">PLAY</span><span class="playSub" id="playSub"></span></button>
+    <div class="homeModeGrid">
+      <button class="homeModeBtn" id="upgradesHomeBtn" type="button" data-unlock="2"><span class="hmIcon">🛠️</span><span class="hmLabel">Upgrades</span></button>
+      <button class="homeModeBtn" id="cosmeticsHomeBtn" type="button" data-unlock="3"><span class="hmIcon">🎨</span><span class="hmLabel">Cosmetics</span></button>
+      <button class="homeModeBtn" id="endlessHomeBtn" type="button" data-unlock="5"><span class="hmIcon">♾️</span><span class="hmLabel">Endless</span></button>
+      <button class="homeModeBtn" id="petsHomeBtn" type="button" data-unlock="7"><span class="hmIcon">🐾</span><span class="hmLabel">Pets</span></button>
+      <button class="homeModeBtn" id="seasonHomeBtn" type="button" data-unlock="10"><span class="hmIcon">🏵️</span><span class="hmLabel">Season</span></button>
+      <button class="homeModeBtn" id="prestigeHomeBtn" type="button" data-unlock="12"><span class="hmIcon">✨</span><span class="hmLabel">Prestige</span></button>
     </div>
     <div id="homeStreakCard"></div>
     <div id="homeAfkCard"></div>
     <div id="homeGoalsCard"></div>
     <div id="homeDailyCard"></div>
     <div class="homeFooterRow">
-      <button class="homeFooterBtn" id="achievementsHomeBtn" type="button">🏆 Achievements</button>
-      <button class="homeFooterBtn" id="profileHomeBtn" type="button">👤 Profile</button>
-      <button class="homeFooterBtn" id="codexHomeBtn" type="button">📖 Fruits</button>
-      <button class="homeFooterBtn" id="settingsHomeBtn" type="button">⚙️ Settings</button>
+      <button class="homeFooterBtn" id="achievementsHomeBtn" type="button" title="Achievements"><span class="hfIcon">🏆</span>Awards</button>
+      <button class="homeFooterBtn" id="profileHomeBtn" type="button" title="Profile"><span class="hfIcon">👤</span>Profile</button>
+      <button class="homeFooterBtn" id="codexHomeBtn" type="button" title="Fruit codex"><span class="hfIcon">📖</span>Fruits</button>
+      <button class="homeFooterBtn" id="settingsHomeBtn" type="button" title="Settings"><span class="hfIcon">⚙️</span>Settings</button>
+      <button class="homeFooterBtn" id="howToBtn" type="button" title="How to play"><span class="hfIcon">❓</span>Help</button>
     </div>
-    <br>
-    <button id="howToBtn" type="button">How to play</button>
   </div>
 </div>
 
@@ -4351,7 +4374,7 @@ const ROWS = 7;
 const FRUIT_CAP = 30;
 // Hard ceiling on how large a single fruit can render/collide, so a big merge always fits the
 // bowl instead of being squeezed out and shot around.
-const MAX_EFFECTIVE_SCALE = 5;
+const MAX_EFFECTIVE_SCALE = 4.4;
 // Overflow "jackpot": once the bowl's used area exceeds this (e.g. after spamming a grow power like
 // Orange), it's physically over-capacity and would squeeze/jitter — so the biggest fruit auto-bursts
 // for big points + shake until the bowl fits again. Must be > FRUIT_CAP so normal play never trips it.
@@ -4420,9 +4443,11 @@ function activeFruitPool() {
     ...NEW_FRUITS.filter(f => (data.tiers[f.type] || 0) >= 1)
   ];
   const levelAllowed = lv && lv.allowedTypes ? lv.allowedTypes : null;
+  // Fruit a level goal asks you to collect must be able to spawn, whatever the loadout says.
+  const goalTypes = (!state.endless && lv && lv.goals ? lv.goals : []).filter(g => g.kind === "collect").map(g => g.type);
   const filtered = allPlayable.filter(f => {
     if (levelAllowed && !levelAllowed.includes(f.type)) return false;
-    if (!loadout.includes(f.type)) return false;
+    if (!loadout.includes(f.type) && !goalTypes.includes(f.type)) return false;
     return true;
   });
   // Fallback: if loadout filtered too aggressively (e.g. all chosen types are excluded
@@ -4736,60 +4761,135 @@ function worldOfLevel(idx) { return Math.min(WORLDS.length, Math.floor(idx / 5) 
 
 const LEVELS = [
   { animal: "🐵", name: "Monkey",      speech: "Pop fruits for points!",         targetScore: 500,   parMoves: 6 },
-  { animal: "🐰", name: "Rabbit",      speech: "Apples are double points!",       targetScore: 1000,  parMoves: 8,  multipliers: { apple: 2 } },
-  { animal: "🐱", name: "Cat",         speech: "Frozen fruits need 2 chains!",    targetScore: 1800,  parMoves: 9,  lockedSpawns: 2 },
-  { animal: "🦊", name: "Fox",         speech: "No oranges today!",               targetScore: 3000,  parMoves: 9,  allowedTypes: ["apple", "banana", "grape"] },
-  { animal: "🐶", name: "Dog",         speech: "Bananas are double — go yellow!", targetScore: 4500,  parMoves: 10, multipliers: { banana: 2 } },
+  { animal: "🐰", name: "Rabbit",      speech: "Pop 8 apples — they're double points!",       targetScore: 1000,  parMoves: 8,  multipliers: { apple: 2 }, goals: [{ kind: "collect", type: "apple", n: 8 }] },
+  { animal: "🐱", name: "Cat",         speech: "Chain across frozen fruit to thaw it!",    targetScore: 1800,  parMoves: 9,  lockedSpawns: 2, goals: [{ kind: "thaw" }] },
+  { animal: "🦊", name: "Fox",         speech: "Merge a size-6 fruit, then pop it!",               targetScore: 3000,  parMoves: 9,  allowedTypes: ["apple", "banana", "grape"], goals: [{ kind: "grow", size: 6, n: 1 }] },
+  { animal: "🐶", name: "Dog",         speech: "Bananas are double — bring me 12!", targetScore: 4500,  parMoves: 10, multipliers: { banana: 2 }, goals: [{ kind: "collect", type: "banana", n: 12 }] },
   { boss: true, animal: "👹", name: "Grumpy Ogre",  speech: "I'LL CRUSH YOU!",     targetScore: 6500,  parMoves: 12, attackEveryN: 5 },
-  { animal: "🐼", name: "Panda",       speech: "Three frozen — chip them free!",   targetScore: 8500,  parMoves: 12, lockedSpawns: 3 },
-  { animal: "🦁", name: "Lion",        speech: "Oranges are TRIPLE points!",      targetScore: 11000, parMoves: 14, multipliers: { orange: 3 } },
-  { animal: "🐸", name: "Frog",        speech: "No apples — hop the rest!",       targetScore: 14000, parMoves: 15, allowedTypes: ["banana", "grape", "orange"] },
+  { animal: "🐼", name: "Panda",       speech: "Thaw all three, then pop a big one!",   targetScore: 8500,  parMoves: 12, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 7, n: 1 }] },
+  { animal: "🦁", name: "Lion",        speech: "Oranges are TRIPLE — I want 14!",      targetScore: 11000, parMoves: 14, multipliers: { orange: 3 }, goals: [{ kind: "collect", type: "orange", n: 14 }] },
+  { animal: "🐸", name: "Frog",        speech: "No apples — grow two size-10 fruit!",       targetScore: 14000, parMoves: 15, allowedTypes: ["banana", "grape", "orange"], goals: [{ kind: "grow", size: 10, n: 2 }] },
   { boss: true, animal: "🧙‍♂️", name: "Dark Wizard", speech: "YOU SHALL NOT PASS!", targetScore: 18000, parMoves: 16, attackEveryN: 4 },
-  { animal: "🦉", name: "Owl",         speech: "Grapes ×3 — and three frozen!",   targetScore: 22000, parMoves: 17, multipliers: { grape: 3 }, lockedSpawns: 3 },
-  { animal: "🐲", name: "Dragon",      speech: "FEED ME POINTS!",                 targetScore: 28000,  parMoves: 18 },
-  { animal: "🦄", name: "Unicorn",     speech: "Sparkly chains incoming!",        targetScore: 35000,  parMoves: 19 },
-  { animal: "🐯", name: "Tiger",       speech: "Show your stripes!",              targetScore: 42000,  parMoves: 20 },
+  { animal: "🦉", name: "Owl",         speech: "Grapes ×3 — and thaw the frozen three!",   targetScore: 22000, parMoves: 17, multipliers: { grape: 3 }, lockedSpawns: 3, goals: [{ kind: "collect", type: "grape", n: 14 }, { kind: "thaw" }] },
+  { animal: "🐲", name: "Dragon",      speech: "FEED ME BIG ONES! Two size-10s!",                 targetScore: 28000,  parMoves: 18, goals: [{ kind: "grow", size: 10, n: 2 }] },
+  { animal: "🦄", name: "Unicorn",     speech: "Apples and bananas, a dozen each!",        targetScore: 35000,  parMoves: 19, goals: [{ kind: "collect", type: "apple", n: 12 }, { kind: "collect", type: "banana", n: 12 }] },
+  { animal: "🐯", name: "Tiger",       speech: "One huge fruit and a dozen oranges!",              targetScore: 42000,  parMoves: 20, goals: [{ kind: "grow", size: 12, n: 1 }, { kind: "collect", type: "orange", n: 12 }] },
   { boss: true, animal: "🦖", name: "T-Rex",  speech: "STOMP STOMP STOMP!",        targetScore: 52000,  parMoves: 22, attackEveryN: 4 },
-  { animal: "🐺", name: "Wolf",        speech: "Hunt for big merges!",            targetScore: 60000,  parMoves: 22 },
-  { animal: "🐻", name: "Bear",        speech: "Honey-sweet score ahead.",        targetScore: 72000,  parMoves: 23 },
-  { animal: "🦒", name: "Giraffe",     speech: "Reach for the top!",              targetScore: 86000,  parMoves: 25 },
-  { animal: "🐧", name: "Penguin",     speech: "Slide into a streak!",            targetScore: 102000, parMoves: 26 },
+  { animal: "🐺", name: "Wolf",        speech: "Hunt for big merges — three size-10s!",            targetScore: 60000,  parMoves: 22, goals: [{ kind: "grow", size: 10, n: 3 }] },
+  { animal: "🐻", name: "Bear",        speech: "Honey-sweet: bananas and grapes!",        targetScore: 72000,  parMoves: 23, goals: [{ kind: "collect", type: "banana", n: 18 }, { kind: "collect", type: "grape", n: 18 }] },
+  { animal: "🦒", name: "Giraffe",     speech: "Thaw them, then reach for a size 14!",              targetScore: 86000,  parMoves: 25, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 14, n: 1 }] },
+  { animal: "🐧", name: "Penguin",     speech: "Slide into apples and oranges!",            targetScore: 102000, parMoves: 26, goals: [{ kind: "collect", type: "apple", n: 20 }, { kind: "collect", type: "orange", n: 20 }] },
   { boss: true, animal: "🐙", name: "Octopus", speech: "EIGHT-ARMED FURY!",        targetScore: 122000, parMoves: 28, attackEveryN: 4 },
-  { animal: "🦘", name: "Kangaroo",    speech: "Hop hop combo!",                  targetScore: 140000, parMoves: 27 },
-  { animal: "🦦", name: "Otter",       speech: "Cute but ruthless.",              targetScore: 160000, parMoves: 29 },
-  { animal: "🦛", name: "Hippo",       speech: "BIG fruits welcome.",             targetScore: 185000, parMoves: 30 },
-  { animal: "🐊", name: "Crocodile",   speech: "Snap up those points!",           targetScore: 210000, parMoves: 31 },
+  { animal: "🦘", name: "Kangaroo",    speech: "Hop hop — three size-12 pops!",                  targetScore: 140000, parMoves: 27, goals: [{ kind: "grow", size: 12, n: 3 }] },
+  { animal: "🦦", name: "Otter",       speech: "Cute but ruthless: grapes and ice!",              targetScore: 160000, parMoves: 29, lockedSpawns: 4, goals: [{ kind: "collect", type: "grape", n: 24 }, { kind: "thaw" }] },
+  { animal: "🦛", name: "Hippo",       speech: "BIG fruits welcome — two size-16s!",             targetScore: 185000, parMoves: 30, goals: [{ kind: "grow", size: 16, n: 2 }] },
+  { animal: "🐊", name: "Crocodile",   speech: "Snap up apples and bananas!",           targetScore: 210000, parMoves: 31, goals: [{ kind: "collect", type: "apple", n: 22 }, { kind: "collect", type: "banana", n: 22 }] },
   { boss: true, animal: "🦅", name: "Phoenix", speech: "RISE AND BURN!",           targetScore: 240000, parMoves: 32, attackEveryN: 3 },
-  { animal: "🐬", name: "Dolphin",     speech: "Splash into bigger chains!",      targetScore: 270000, parMoves: 32 },
-  { animal: "🦌", name: "Deer",        speech: "Quiet but quick.",                targetScore: 305000, parMoves: 33 },
-  { animal: "🐗", name: "Boar",        speech: "Charge through!",                 targetScore: 340000, parMoves: 33 },
-  { animal: "🐢", name: "Turtle",      speech: "Slow and steady…",                targetScore: 380000, parMoves: 34 },
+  { animal: "🐬", name: "Dolphin",     speech: "Splash into four size-12 pops!",      targetScore: 270000, parMoves: 32, goals: [{ kind: "grow", size: 12, n: 4 }] },
+  { animal: "🦌", name: "Deer",        speech: "Quiet, quick: thaw five, grab oranges!",                targetScore: 305000, parMoves: 33, lockedSpawns: 5, goals: [{ kind: "thaw" }, { kind: "collect", type: "orange", n: 24 }] },
+  { animal: "🐗", name: "Boar",        speech: "Charge through — two size-18s!",                 targetScore: 340000, parMoves: 33, goals: [{ kind: "grow", size: 18, n: 2 }] },
+  { animal: "🐢", name: "Turtle",      speech: "Slow and steady: three fruits, 16 each.",                targetScore: 380000, parMoves: 34, goals: [{ kind: "collect", type: "apple", n: 16 }, { kind: "collect", type: "grape", n: 16 }, { kind: "collect", type: "orange", n: 16 }] },
   { boss: true, animal: "🐲", name: "Kraken",  speech: "FINAL DEEP. NO MERCY.",   targetScore: 430000, parMoves: 35, attackEveryN: 3 },
   // === WORLD 7 — Tundra ===
-  { animal: "🐧", name: "Ice Penguin",  speech: "Frosty fruit ahead!",                targetScore: 480000,  parMoves: 32, lockedSpawns: 3 },
-  { animal: "🦌", name: "Caribou",       speech: "Apples are TRIPLE in the cold!",     targetScore: 540000,  parMoves: 32, multipliers: { apple: 3 } },
-  { animal: "🦊", name: "Snow Fox",      speech: "No bananas in the snow!",            targetScore: 600000,  parMoves: 33, allowedTypes: ["apple","grape","orange"] },
-  { animal: "🐻‍❄️", name: "Polar Bear", speech: "Big chains for warmth!",              targetScore: 680000,  parMoves: 34, lockedSpawns: 2 },
+  { animal: "🐧", name: "Ice Penguin",  speech: "Frosty fruit — thaw it, then go big!",                targetScore: 480000,  parMoves: 32, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 14, n: 2 }] },
+  { animal: "🦌", name: "Caribou",       speech: "Apples are TRIPLE in the cold — 30!",     targetScore: 540000,  parMoves: 32, multipliers: { apple: 3 }, goals: [{ kind: "collect", type: "apple", n: 30 }] },
+  { animal: "🦊", name: "Snow Fox",      speech: "No bananas — one size 20 and 20 grapes!",            targetScore: 600000,  parMoves: 33, allowedTypes: ["apple","grape","orange"], goals: [{ kind: "grow", size: 20, n: 1 }, { kind: "collect", type: "grape", n: 20 }] },
+  { animal: "🐻‍❄️", name: "Polar Bear", speech: "Thaw for warmth, then oranges!",              targetScore: 680000,  parMoves: 34, lockedSpawns: 4, goals: [{ kind: "thaw" }, { kind: "collect", type: "orange", n: 24 }] },
   { boss: true, animal: "🧊", name: "Ice Wyrm",   speech: "FROZEN OBLIVION.",          targetScore: 800000,  parMoves: 36, attackEveryN: 3 },
   // === WORLD 8 — Reef ===
-  { animal: "🐟", name: "Clownfish",     speech: "Splash into rainbows!",              targetScore: 900000,  parMoves: 33 },
-  { animal: "🦀", name: "Crab",          speech: "Pinch grapes for ×3!",                targetScore: 1020000, parMoves: 34, multipliers: { grape: 3 } },
-  { animal: "🐢", name: "Sea Turtle",    speech: "Steady pop, big yield.",              targetScore: 1140000, parMoves: 34, lockedSpawns: 4 },
-  { animal: "🦑", name: "Squid",         speech: "Inky tangles ahead!",                 targetScore: 1280000, parMoves: 35, allowedTypes: ["banana","grape","orange"] },
+  { animal: "🐟", name: "Clownfish",     speech: "Splash into three size-15s!",              targetScore: 900000,  parMoves: 33, goals: [{ kind: "grow", size: 15, n: 3 }] },
+  { animal: "🦀", name: "Crab",          speech: "Pinch 32 grapes for ×3!",                targetScore: 1020000, parMoves: 34, multipliers: { grape: 3 }, goals: [{ kind: "collect", type: "grape", n: 32 }] },
+  { animal: "🐢", name: "Sea Turtle",    speech: "Steady pop: thaw four, two size-18s.",              targetScore: 1140000, parMoves: 34, lockedSpawns: 4, goals: [{ kind: "thaw" }, { kind: "grow", size: 18, n: 2 }] },
+  { animal: "🦑", name: "Squid",         speech: "Inky tangles: bananas and oranges!",                 targetScore: 1280000, parMoves: 35, allowedTypes: ["banana","grape","orange"], goals: [{ kind: "collect", type: "banana", n: 26 }, { kind: "collect", type: "orange", n: 26 }] },
   { boss: true, animal: "🦈", name: "Reef Shark", speech: "BLOOD IN THE WATER!",         targetScore: 1450000, parMoves: 37, attackEveryN: 3 },
   // === WORLD 9 — Nebula ===
-  { animal: "👽", name: "Voyager",       speech: "Cosmic combos only!",                 targetScore: 1640000, parMoves: 36 },
-  { animal: "🛸", name: "Saucer",        speech: "Oranges ×4 — beam them up!",          targetScore: 1860000, parMoves: 36, multipliers: { orange: 4 } },
-  { animal: "🌠", name: "Comet",         speech: "Streak through the stars!",           targetScore: 2080000, parMoves: 37 },
-  { animal: "☄️", name: "Meteor",        speech: "Frozen meteors block your moves!",    targetScore: 2350000, parMoves: 38, lockedSpawns: 4 },
+  { animal: "👽", name: "Voyager",       speech: "Cosmic combos — three size-16s!",                 targetScore: 1640000, parMoves: 36, goals: [{ kind: "grow", size: 16, n: 3 }] },
+  { animal: "🛸", name: "Saucer",        speech: "Oranges ×4 — beam up 36!",          targetScore: 1860000, parMoves: 36, multipliers: { orange: 4 }, goals: [{ kind: "collect", type: "orange", n: 36 }] },
+  { animal: "🌠", name: "Comet",         speech: "Streak to size 22, plus 24 apples!",           targetScore: 2080000, parMoves: 37, goals: [{ kind: "grow", size: 22, n: 1 }, { kind: "collect", type: "apple", n: 24 }] },
+  { animal: "☄️", name: "Meteor",        speech: "Frozen meteors — thaw them, then go big!",    targetScore: 2350000, parMoves: 38, lockedSpawns: 4, goals: [{ kind: "thaw" }, { kind: "grow", size: 18, n: 2 }] },
   { boss: true, animal: "🌌", name: "Cosmic Hydra", speech: "GALACTIC FURY!",            targetScore: 2680000, parMoves: 40, attackEveryN: 3 },
   // === WORLD 10 — Crystal Core ===
-  { animal: "💠", name: "Lapidary",      speech: "Bananas ×5 in the core!",             targetScore: 3000000, parMoves: 39, multipliers: { banana: 5 } },
-  { animal: "🪨", name: "Geode",         speech: "Crack chains open!",                  targetScore: 3400000, parMoves: 40, lockedSpawns: 5 },
-  { animal: "✨", name: "Prism",         speech: "Light it up!",                        targetScore: 3850000, parMoves: 41 },
-  { animal: "🔮", name: "Oracle",        speech: "Foresee the perfect chain.",          targetScore: 4350000, parMoves: 42 },
+  { animal: "💠", name: "Lapidary",      speech: "Bananas ×5 in the core — 40 of them!",             targetScore: 3000000, parMoves: 39, multipliers: { banana: 5 }, goals: [{ kind: "collect", type: "banana", n: 40 }] },
+  { animal: "🪨", name: "Geode",         speech: "Crack the ice, then two size-20s!",                  targetScore: 3400000, parMoves: 40, lockedSpawns: 5, goals: [{ kind: "thaw" }, { kind: "grow", size: 20, n: 2 }] },
+  { animal: "✨", name: "Prism",         speech: "Light it up — four size-16s!",                        targetScore: 3850000, parMoves: 41, goals: [{ kind: "grow", size: 16, n: 4 }] },
+  { animal: "🔮", name: "Oracle",        speech: "Foresee it: apples, grapes, one size 24.",          targetScore: 4350000, parMoves: 42, goals: [{ kind: "collect", type: "apple", n: 28 }, { kind: "collect", type: "grape", n: 28 }, { kind: "grow", size: 24, n: 1 }] },
   { boss: true, animal: "👑", name: "Sovereign", speech: "I AM THE END. PROVE WORTHY.", targetScore: 5000000, parMoves: 45, attackEveryN: 3 }
 ];
+
+/* ---------------------- LEVEL GOALS ---------------------- */
+// Besides the score target, a level can carry side-objectives that must ALSO be finished to win:
+//   { kind:"collect", type:"apple", n:12 }  pop n apples' worth (a size-5 apple counts 5)
+//   { kind:"grow", size:8, n:2 }            pop n fruit of at least that size
+//   { kind:"thaw" }                         free every frozen fruit on the board
+// Score can snowball through multipliers; goals can't — they're what paces a level.
+function levelGoals() {
+  if (state.endless) return [];
+  const lv = LEVELS[state.level % LEVELS.length];
+  return (lv && lv.goals) || [];
+}
+function goalTotal(g) { return g.kind === "thaw" ? (state.thawTotal || 0) : g.n; }
+function goalProgress(i) {
+  const g = levelGoals()[i];
+  if (!g) return 0;
+  if (g.kind === "thaw") {
+    let left = 0;
+    for (const b of state.balls) if (!b.popping && b.lockCount > 0) left++;
+    return Math.max(0, (state.thawTotal || 0) - left);
+  }
+  return Math.min(g.n, (state.goalProg && state.goalProg[i]) || 0);
+}
+function goalsDone() {
+  const goals = levelGoals();
+  for (let i = 0; i < goals.length; i++) if (goalProgress(i) < goalTotal(goals[i])) return false;
+  return true;
+}
+function goalChipHtml(g, i) {
+  const have = goalProgress(i), need = goalTotal(g), done = have >= need;
+  let icon, text;
+  if (g.kind === "collect") { icon = FRUIT_BY_TYPE[g.type].emoji; text = `${have}/${need}`; }
+  else if (g.kind === "grow") { icon = "🎈"; text = `size ${g.size}+ · ${have}/${need}`; }
+  else { icon = "🧊"; text = `thaw ${have}/${need}`; }
+  return `<span class="goalChip${done ? " done" : ""}" data-goal="${i}"><span class="gcIcon">${icon}</span>${done ? "✓" : text}</span>`;
+}
+function goalSummary(g) {
+  if (g.kind === "collect") return `pop ${g.n} ${FRUIT_BY_TYPE[g.type].emoji}`;
+  if (g.kind === "grow") return g.n > 1 ? `pop ${g.n} fruit of size ${g.size}+` : `pop a size ${g.size}+ fruit`;
+  return "thaw all 🧊";
+}
+// Called from popCells (the single pop choke point). Merge-consumed fruit never pass through here,
+// so only real pops count.
+function recordGoalPops(balls) {
+  const goals = levelGoals();
+  if (!goals.length || !state.goalProg) return;
+  for (const b of balls) {
+    if (b.isPowerup || b.blocked) continue;
+    const sz = Math.round(b.targetSize != null ? b.targetSize : (b.size || 1));
+    goals.forEach((g, i) => {
+      if (g.kind === "collect" && g.type === b.type) state.goalProg[i] = (state.goalProg[i] || 0) + sz;
+      else if (g.kind === "grow" && sz >= g.size) state.goalProg[i] = (state.goalProg[i] || 0) + 1;
+    });
+  }
+  updateGoalChips();
+}
+function updateGoalChips() {
+  const goals = levelGoals();
+  const wrap = document.getElementById("goalChips");
+  if (!wrap || !goals.length) return;
+  if (!state.goalDone) state.goalDone = [];
+  goals.forEach((g, i) => {
+    const chip = wrap.querySelector(`.goalChip[data-goal="${i}"]`);
+    const done = goalProgress(i) >= goalTotal(g);
+    if (chip) chip.outerHTML = goalChipHtml(g, i);
+    if (done && !state.goalDone[i]) {
+      state.goalDone[i] = true;
+      if (state.levelInProgress) {
+        Sound.play("rainbow");
+        const fresh = wrap.querySelector(`.goalChip[data-goal="${i}"]`);
+        if (fresh) fresh.classList.add("justDone");
+      }
+    }
+  });
+}
 
 /* ---------------------- GAME STATE ---------------------- */
 const canvas = document.getElementById("board");
@@ -4829,7 +4929,9 @@ function resizeCanvas() {
   canvas.width = Math.floor(W * DPR);
   canvas.height = Math.floor(H * DPR);
   ctx2d.setTransform(DPR, 0, 0, DPR, 0, 0);
-  R = Math.min(W / (COLS * 2.4), H / (ROWS * 2.4));
+  // Fruit radius: ~15% larger than the old H/16.8 so the bowl reads fuller and each fruit is an
+  // easier touch target on phones (MAX_EFFECTIVE_SCALE was lowered to keep giant fruit the same size).
+  R = Math.min(W, H) / 14.6;
 }
 
 /* ---------------------- BALL FACTORY ---------------------- */
@@ -4932,7 +5034,9 @@ function initBoard() {
     for (let i = 0; i < Math.min(n, candidates.length); i++) {
       candidates[i].lockCount = 2;
     }
+    state.thawTotal = Math.min(n, candidates.length);
   }
+  updateGoalChips();
 
   // 💣 Random bomb-cell gimmick — from world 2+, a small chance each level has 1-2 starting bombs.
   // Bombs reuse the existing isExplosive cluster-pop mechanics.
@@ -4993,6 +5097,10 @@ function startLevel(i, fromPlayer = false) {
   state.lastChainAt = 0;
   renderComboHUD();
   const lv = LEVELS[i % LEVELS.length];
+  state.goalProg = (lv.goals || []).map(() => 0);
+  state.goalDone = [];
+  state.thawTotal = 0;
+  state._scoreDoneNoted = false;
   // Fail conditions: a hard chain cap (all levels) + a countdown (boss/timed levels). Endless never
   // fails this way. Reset the per-level win/lose flags so a fresh attempt isn't instantly resolved.
   state._completed = false;
@@ -5027,7 +5135,8 @@ function startLevel(i, fromPlayer = false) {
   document.body.classList.remove("frenzy");
   const _ftO = document.getElementById("featureTutOverlay"); if (_ftO) _ftO.classList.remove("active");
   const _ch = document.getElementById("comboHud"); if (_ch) { _ch.innerHTML = ""; _ch.dataset.mode = ""; }
-  document.getElementById("levelTag").textContent = "Level " + (i + 1);
+  { const _w = WORLDS[worldOfLevel(i) - 1];
+    document.getElementById("levelTag").textContent = `Level ${i + 1}` + (_w ? ` · ${_w.name}` : ""); }
   if (lv.boss) {
     renderBossPanel(lv);
     document.getElementById("objectivePanel").style.display = "none";
@@ -5039,6 +5148,7 @@ function startLevel(i, fromPlayer = false) {
   applyPetBadge();
   fitGameScreen(); // HUD for this level is now laid out → scale to fit + size the canvas before placing balls
   initBoard();
+  updateBoosterUI();
   if (fromPlayer) {
     // New-world arrival banner (every 5th level starts a new world theme).
     if (i > 0 && i % 5 === 0) {
@@ -5062,8 +5172,9 @@ function renderObjectivePanel(lv) {
     <div class="objLine" data-type="score">
       <span class="label">⭐ Score</span>
       <div class="barTrack"><div class="barFill"></div></div>
-      <span class="barText">0 / ${lv.targetScore}</span>
+      <span class="barText">0 / ${fmtShort(lv.targetScore)}</span>
     </div>
+    ${(lv.goals && lv.goals.length && !state._startingEndless) ? `<div class="goalChips" id="goalChips"><span class="goalChipsLabel">Goals</span>${lv.goals.map((g, gi) => goalChipHtml(g, gi)).join("")}</div>` : ""}
     <div class="movesLine" id="movesLine"></div>
   `;
   updateObjectiveBars();
@@ -5119,7 +5230,7 @@ function updateObjectiveBars() {
   const fill = line.querySelector(".barFill");
   const text = line.querySelector(".barText");
   fill.style.width = (got / lv.targetScore * 100) + "%";
-  text.textContent = `${got} / ${lv.targetScore}`;
+  text.textContent = `${fmtShort(got)} / ${fmtShort(lv.targetScore)}`;
   if (got >= lv.targetScore) fill.classList.add("done");
   else fill.classList.remove("done");
   updateMovesLine();
@@ -5137,7 +5248,7 @@ function renderBossPanel(lv) {
       </div>
     </div>
     <div class="hpTrack"><div class="hpFill" id="hpFill" style="width:0%"></div></div>
-    <div class="hpText" id="hpText">0 / ${lv.targetScore}</div>
+    <div class="hpText" id="hpText">0 / ${fmtShort(lv.targetScore)}</div>
     <div class="movesLine" id="movesLine"></div>
   `;
   updateMovesLine();
@@ -5151,7 +5262,7 @@ function updateBossUI() {
   const info = document.getElementById("bossAttackInfo");
   const pct = Math.min(100, state.score / lv.targetScore * 100);
   if (fill) fill.style.width = pct + "%";
-  if (txt) txt.textContent = `${Math.min(state.score, lv.targetScore)} / ${lv.targetScore}`;
+  if (txt) txt.textContent = `${fmtShort(Math.min(state.score, lv.targetScore))} / ${fmtShort(lv.targetScore)}`;
   if (info) {
     const remaining = lv.attackEveryN - (state.moveCount % lv.attackEveryN);
     info.textContent = `Attacks in ${remaining} move${remaining === 1 ? "" : "s"}`;
@@ -5364,11 +5475,11 @@ function pickApplePickerTarget(fruit) {
     const bossEl = document.getElementById("bossEmoji");
     const targetRect = bossEl ? bossEl.getBoundingClientRect() : null;
     flyBlast(iconRect, targetRect, () => {
-      addScore(bonus);
+      const _dealt = addScore(bonus, true);
       Sound.play("bossHit");
       const be = document.getElementById("bossEmoji");
       if (be) { be.classList.remove("hit"); void be.offsetWidth; be.classList.add("hit"); }
-      showFloatScore(bonus, W / 2, H / 2);
+      showFloatScore(_dealt, W / 2, H / 2);
       if (state.score >= lv.targetScore) levelComplete();
     });
   }
@@ -5674,8 +5785,7 @@ function applyStrawberryPower() {
           if (!pick.popping) {
             const ss = megaSize <= 15 ? megaSize : 15 + Math.sqrt(megaSize - 15) * 2.5;
             const points = Math.round(ss * ss * 6 * 1.5);
-            showFloatScore(points, pick.x, pick.y);
-            addScore(points);
+            showFloatScore(addScore(points), pick.x, pick.y);
             shakeScreen(3, 400);
             state.busy = true;
             popCells([pick], () => { state.busy = false; afterMove(); });
@@ -5732,8 +5842,7 @@ function applyMangoPower() {
         total += Math.round(ss * ss * 6 * 1.4);
         chargePower("mango", s * 12.5);
       }
-      showFloatScore(total, W / 2, H / 2);
-      addScore(total);
+      showFloatScore(addScore(total), W / 2, H / 2);
       shakeScreen(3.5, 500);
       state.busy = true;
       popCells(alive, () => { state.busy = false; afterMove(); });
@@ -5774,8 +5883,7 @@ function applyCoconutPower() {
     chargePower(v.type, sz * 12.5);
   }
   total = Math.round(total * scoreMult);
-  showFloatScore(total, W / 2, H / 2);
-  addScore(total);
+  showFloatScore(addScore(total), W / 2, H / 2);
   shakeScreen(2.5 + scoreMult, 380 + 80 * scoreMult);
   state.busy = true;
   popCells(victims, () => { state.busy = false; afterMove(); });
@@ -5887,11 +5995,11 @@ function activatePower(type) {
     const bossEl = document.getElementById("bossEmoji");
     const targetRect = bossEl ? bossEl.getBoundingClientRect() : null;
     flyBlast(iconRect, targetRect, () => {
-      addScore(bonus);
+      const _dealt = addScore(bonus, true);
       Sound.play("bossHit");
       const be = document.getElementById("bossEmoji");
       if (be) { be.classList.remove("hit"); void be.offsetWidth; be.classList.add("hit"); }
-      showFloatScore(bonus, W / 2, H / 2);
+      showFloatScore(_dealt, W / 2, H / 2);
       if (state.score >= lv.targetScore) levelComplete();
     });
   }
@@ -5955,7 +6063,9 @@ function hypeGain(size) { return Math.min(0.18, 0.03 + size * 0.007) * skillMult
 function hypeMult() { return 1 + (state.hype || 0) * ((state.hypeMax || HYPE_MAX) - 1); } // cap can be raised by prestige
 // Legacy rapid-merge combo — kept only for the biggestCombo stat + animal cheers; no longer scores.
 function comboMult() { return 1.0; }
-function addScore(amount) {
+// flat=true skips the Hype/Frenzy multipliers (used for fixed-size bonuses like a power's boss
+// blast, which is already a set % of the target and must not be multiplied up to an instant win).
+function addScore(amount, flat) {
   const evMult = state.eventMode === "score" ? 1.5 : 1;
   // Endless mode pays out 1.5× score in-game (was 2×) — still rewarding, but milestones
   // require real play rather than auto-cranking.
@@ -5965,8 +6075,8 @@ function addScore(amount) {
   // HYPE meter is the main multiplier now (built by pops); frenzy stacks on top. Base scoring is
   // lowered and scaled up by prestige (state.scoreScale, cached at level start — see startLevel).
   const sScale = state.scoreScale != null ? state.scoreScale : BASE_SCORE_FACTOR;
-  amount = Math.round(amount * hypeMult() * petBonus("score") * evMult * sScale * endlessMult * frenzy * skillMult("scholar", 0.04));
-  if (frenzy > 1) state.frenzyMult = Math.min(state.frenzyMax || FRENZY_MULT_MAX, (state.frenzyMult || FRENZY_MULT_MIN) + FRENZY_MULT_STEP);
+  if (!flat) amount = Math.round(amount * hypeMult() * petBonus("score") * evMult * sScale * endlessMult * frenzy * skillMult("scholar", 0.04));
+  if (frenzy > 1 && !flat) state.frenzyMult = Math.min(state.frenzyMax || FRENZY_MULT_MAX, (state.frenzyMult || FRENZY_MULT_MIN) + FRENZY_MULT_STEP);
   state.scoreAnimFrom = state.displayedScore;
   state.score += amount;
   state.scoreAnimTo = state.score;
@@ -5978,6 +6088,30 @@ function addScore(amount) {
   if (lv.boss) updateBossUI();
   else updateObjectiveBars();
   checkMidLevelFrenzy(); // halfway to the target (boss half-HP) → fire the disco frenzy once
+  return amount;
+}
+
+// What a fruit of `size` would score if popped right now (same maths as tapPopMerged + addScore).
+// Used by the live chain preview so the player can see what a merge is worth before committing.
+function estimatePopScore(size, type) {
+  const lv = LEVELS[state.level % LEVELS.length];
+  const mult = (lv.multipliers && lv.multipliers[type]) || 1;
+  const ss = size <= 15 ? size : 15 + Math.sqrt(size - 15) * 2.5;
+  const evMult = state.eventMode === "score" ? 1.5 : 1;
+  const endlessMult = state.endless ? 1.5 : 1.0;
+  const frenzy = frenzyActive() ? (state.frenzyMult || FRENZY_MULT_MIN) : 1;
+  const sScale = state.scoreScale != null ? state.scoreScale : BASE_SCORE_FACTOR;
+  return Math.round(Math.round(ss * ss * 6 * mult) * hypeMult() * petBonus("score") * evMult * sScale * endlessMult * frenzy * skillMult("scholar", 0.04));
+}
+function fmtShort(n) {
+  n = Math.round(n || 0);
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+  if (n >= 1e4) return (n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, "") + "K";
+  return n.toLocaleString();
+}
+// Tiny haptic tick on phones that support it (no-op elsewhere). Respects the mute toggle.
+function buzz(ms) {
+  try { if (navigator.vibrate && !Sound.isMuted()) navigator.vibrate(ms); } catch (e) {}
 }
 
 function updateScoreDisplay(now) {
@@ -5993,7 +6127,12 @@ function showFloatScore(amount, x, y) {
   el.className = "floatScore";
   el.style.left = x + "px";
   el.style.top = y + "px";
-  el.textContent = "+" + amount;
+  el.textContent = "+" + fmtShort(amount);
+  // Bigger wins read bigger: scale the popup by how much of the level target this pop was worth.
+  const _lv = LEVELS[state.level % LEVELS.length];
+  const _frac = _lv && _lv.targetScore && !state.endless ? amount / _lv.targetScore : 0;
+  if (_frac >= 0.25) el.classList.add("huge");
+  else if (_frac >= 0.08) el.classList.add("big");
   wrap.appendChild(el);
   setTimeout(() => el.remove(), 900);
 }
@@ -7334,18 +7473,23 @@ function drawBalls() {
   // chain line BEHIND balls
   if (state.chain.length > 1) {
     ctx2d.save();
-    ctx2d.strokeStyle = "rgba(255,215,0,0.7)";
-    ctx2d.lineWidth = R * 0.4;
     ctx2d.lineCap = "round";
     ctx2d.lineJoin = "round";
-    ctx2d.beginPath();
     const first = state.chain[0];
-    ctx2d.moveTo(first.x, first.y);
-    for (let i = 1; i < state.chain.length; i++) {
-      ctx2d.lineTo(state.chain[i].x, state.chain[i].y);
-    }
-    if (state.pointer.active) ctx2d.lineTo(state.pointer.x, state.pointer.y);
-    ctx2d.stroke();
+    const _trace = () => {
+      ctx2d.beginPath();
+      ctx2d.moveTo(first.x, first.y);
+      for (let i = 1; i < state.chain.length; i++) ctx2d.lineTo(state.chain[i].x, state.chain[i].y);
+      if (state.pointer.active) ctx2d.lineTo(state.pointer.x, state.pointer.y);
+    };
+    // Outer stroke in the fruit's colour, bright core on top — brighter once the chain is valid (3+).
+    ctx2d.globalAlpha = state.chain.length >= 3 ? 0.9 : 0.6;
+    ctx2d.strokeStyle = first.color || "#ffd700";
+    ctx2d.lineWidth = R * 0.5;
+    _trace(); ctx2d.stroke();
+    ctx2d.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx2d.lineWidth = R * 0.16;
+    _trace(); ctx2d.stroke();
     ctx2d.restore();
   }
 
@@ -7358,6 +7502,7 @@ function drawBalls() {
 
   // Splash rings (paint above balls)
   if (_powerupRings.length) drawPowerupRings();
+  if (state.dragging && state.chain.length >= 1) drawChainPreview();
   // Juice particles (paint above everything else for that fresh splat feel)
   if (_particles.length) drawParticles();
 }
@@ -7406,13 +7551,50 @@ function drawPowerupRings() {
     const rr = ring.startR + (ring.endR - ring.startR) * eased;
     ctx2d.save();
     ctx2d.globalAlpha = 1 - t;
-    ctx2d.strokeStyle = "rgba(255, 220, 90, 0.85)";
+    ctx2d.strokeStyle = `rgba(${ring.color || "255, 220, 90"}, 0.85)`;
     ctx2d.lineWidth = 6 * (1 - t * 0.5);
     ctx2d.beginPath();
     ctx2d.arc(ring.x, ring.y, rr, 0, Math.PI * 2);
     ctx2d.stroke();
     ctx2d.restore();
   }
+}
+
+// While dragging: a pill above the finger showing the chain length and, once it's a valid merge,
+// the size it will make and what that fruit would pop for right now.
+let _previewCache = { key: "", text: "" };
+function drawChainPreview() {
+  const chain = state.chain;
+  const last = chain[chain.length - 1];
+  if (!last) return;
+  let total = 0, frozen = 0;
+  for (const b of chain) { if (b.lockCount > 0 && b !== last) frozen++; else total += (b.targetSize != null ? b.targetSize : (b.size || 1)); }
+  const valid = chain.length >= 3 && !(last.lockCount > 0);
+  const key = chain.length + ":" + total + ":" + last.type + ":" + valid + ":" + Math.round((state.hype || 0) * 20);
+  if (_previewCache.key !== key) {
+    let text;
+    if (!valid) text = chain.length < 3 ? `${chain.length} / 3` : "🧊 can't end on ice";
+    else text = `${last.emoji} ${Math.round(total)}  →  +${fmtShort(estimatePopScore(total, last.type))}`;
+    _previewCache = { key, text };
+  }
+  const text = _previewCache.text;
+  ctx2d.save();
+  const fs = Math.max(13, R * 0.62);
+  ctx2d.font = `900 ${Math.floor(fs)}px "Nunito", sans-serif`;
+  const tw = ctx2d.measureText(text).width, padX = fs * 0.7, h = fs * 1.7, w = tw + padX * 2;
+  const rrL = R * effectiveScale(last);
+  let x = last.x, y = last.y - rrL - h * 0.9;
+  if (y < h * 0.6) y = last.y + rrL + h * 0.9;       // flip below near the top edge
+  x = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x));
+  ctx2d.fillStyle = valid ? "rgba(34,40,70,0.92)" : "rgba(90,96,120,0.85)";
+  ctx2d.beginPath();
+  if (ctx2d.roundRect) ctx2d.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else ctx2d.rect(x - w / 2, y - h / 2, w, h);
+  ctx2d.fill();
+  if (valid) { ctx2d.lineWidth = 2; ctx2d.strokeStyle = "rgba(255,224,102,0.95)"; ctx2d.stroke(); }
+  ctx2d.fillStyle = valid ? "#fff" : "#e6e9f5";
+  ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle";
+  ctx2d.fillText(text, x, y + 1);
+  ctx2d.restore();
 }
 
 function drawHint(trio, now) {
@@ -7449,9 +7631,10 @@ function drawBall(b) {
   let alpha = 1;
 
   if (b.popping) {
-    const t = Math.min(1, b.popTimer / 0.18);
-    rr = R * eff * (1 - t);
-    alpha = 1 - t;
+    // Quick swell, then burst: reads as a POP rather than a fade.
+    const t = Math.min(1, b.popTimer / 0.2);
+    if (t < 0.4) { rr = R * eff * (1 + 0.22 * (t / 0.4)); alpha = 1; }
+    else { const u = (t - 0.4) / 0.6; rr = R * eff * 1.22 * (1 - u); alpha = 1 - u * u; }
     if (rr <= 0.5) return;
   }
 
@@ -7663,6 +7846,25 @@ function drawBall(b) {
   ctx2d.fillText(emoji, b.x, b.y + rr * 0.05);
   ctx2d.restore();
 
+  // Size badge on merged fruit — makes "how big is this / what's it worth" readable at a glance.
+  const _showSize = Math.round(b.targetSize != null ? b.targetSize : (b.size || 1));
+  if (_showSize > 1 && !b.blocked && !b.popping) {
+    ctx2d.save();
+    ctx2d.globalAlpha = alpha;
+    const fs = Math.max(11, Math.min(rr * 0.62, R * 1.1));
+    ctx2d.font = `900 ${Math.floor(fs)}px "Nunito", sans-serif`;
+    ctx2d.textAlign = "center";
+    ctx2d.textBaseline = "middle";
+    const tx = b.x + rr * 0.56, ty = b.y + rr * 0.58;
+    ctx2d.lineJoin = "round";
+    ctx2d.lineWidth = Math.max(3, fs * 0.28);
+    ctx2d.strokeStyle = "rgba(40,30,60,0.85)";
+    ctx2d.strokeText(_showSize, tx, ty);
+    ctx2d.fillStyle = _showSize >= 10 ? "#ffe066" : "#fff";
+    ctx2d.fillText(_showSize, tx, ty);
+    ctx2d.restore();
+  }
+
   // Lock count badge for frozen fruits
   if (b.lockCount > 0) {
     ctx2d.save();
@@ -7760,6 +7962,9 @@ function onMove(ev) {
   if (b.type !== last.type) return;
 
   state.chain.push(b);
+  buzz(6);
+  // Little "picked up" squish so each fruit visibly reacts as the chain reaches it
+  b.squash = 0.14; b.squashAngle = Math.PI / 2; b.squashVel = 0;
   Sound.play("chainAdd", state.chain.length);
 }
 
@@ -7970,8 +8175,7 @@ function tapPopMerged(b) {
     }
     // Cluster-bomb ×10 score multiplier (was ×5) — proper "WHAM" reward for setup cost
     total = Math.round(total * 10);
-    showFloatScore(total, b.x, b.y);
-    addScore(total);
+    showFloatScore(addScore(total), b.x, b.y);
     Sound.play("hugePlop");
     // Stronger shake — scales harder with cascade size
     shakeScreen(Math.min(4, 1.5 + victims.length * 0.15), 460);
@@ -7992,8 +8196,7 @@ function tapPopMerged(b) {
   }
   const scoreSize = effSize <= 15 ? effSize : 15 + Math.sqrt(effSize - 15) * 2.5;
   const points = Math.round((scoreSize * scoreSize) * 6 * mult * cherryMult);
-  showFloatScore(points, b.x, b.y);
-  addScore(points);
+  showFloatScore(addScore(points), b.x, b.y);
 
   // charge the matching fruit power (per merged-fruit pop, scaled by size)
   chargePower(b.type, effSize * 12.5);
@@ -8074,6 +8277,10 @@ function animateMergeAndPop(consumed, survivor, done) {
     }
     if (t < 1) requestAnimationFrame(step);
     else {
+      // Landing thump: the survivor bulges as the others slam into it, with a puff of its colour.
+      survivor.squash = -0.22; survivor.squashAngle = Math.PI / 2; survivor.squashVel = 0;
+      spawnPopParticles(survivor.x, survivor.y, survivor.hi || survivor.color, Math.min(18, 6 + consumed.length * 2));
+      buzz(10);
       // pop them out (no score, no charge — already merged)
       for (const b of consumed) {
         b._merging = false;
@@ -8146,8 +8353,26 @@ function compactAndRefill() {
 
 /* ---------------------- POP + GRAVITY (single choke point) ---------------------- */
 function popCells(balls, done) {
+  // Rocks crumble when a merged fruit (or a bomb) pops right next to them — so a boss's rock attack
+  // is something you can clear with good play instead of permanent dead space.
+  const _crumble = [];
+  for (const o of state.balls) {
+    if (!o.blocked || o.popping || balls.includes(o)) continue;
+    for (const b of balls) {
+      if (b.blocked || b.isPowerup) continue;
+      const sz = b.targetSize != null ? b.targetSize : (b.size || 1);
+      if (sz <= 1 && !b.isExplosive) continue;
+      const reach = R * (effectiveScale(b) + effectiveScale(o)) * (b.isExplosive ? 2.2 : 1.5);
+      if (Math.hypot(o.x - b.x, o.y - b.y) < reach) { _crumble.push(o); break; }
+    }
+  }
+  if (_crumble.length) {
+    for (const o of _crumble) spawnPopParticles(o.x, o.y, "#8a8a8a", 10);
+    balls = balls.concat(_crumble);
+  }
   // record progress / boss damage BEFORE nulling
   recordCollected(balls);
+  recordGoalPops(balls);
 
   // Stats: count pops by category (only actual fruits, not powerups)
   let popCount = 0;
@@ -8163,8 +8388,24 @@ function popCells(balls, done) {
     // Juice: splat particles in the fruit's color. Bigger fruit = more particles.
     const partCount = Math.min(28, 8 + Math.round(sz));
     spawnPopParticles(b.x, b.y, b.color || "#ffc973", partCount);
+    // Shockwave: a quick ring + a radial shove on nearby fruit so a pop physically lands.
+    const _pr = R * effectiveScale(b);
+    if (sz > 1) {
+      _powerupRings.push({ x: b.x, y: b.y, startR: _pr * 0.6, endR: _pr * 2.1, bornAt: performance.now(), dur: 320, color: "255,255,255" });
+      const reach = _pr * 2.6, push = Math.min(900, 260 + sz * 45);
+      for (const o of state.balls) {
+        if (o === b || o.popping || o._merging) continue;
+        const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy);
+        if (d > 0 && d < reach) {
+          const k = push * (1 - d / reach) / Math.sqrt(o.size || 1);
+          o.vx += dx / d * k; o.vy += dy / d * k;
+          o.squash = Math.max(o.squash || 0, 0.12); o.squashAngle = Math.atan2(dy, dx); o.squashVel = 0;
+        }
+      }
+    }
     popCount++;
   }
+  if (popCount > 0) buzz(popCount > 3 ? 35 : 14);
   if (popCount > 0) state.hypeLastPop = performance.now();
   // Charge any unlocked support fruits (3% per pop) — slow filling on top of own-type charge
   if (popCount > 0) chargeNewFruitsFromAnyPop(popCount * 3);
@@ -8316,13 +8557,26 @@ function levelFailed(reason) {
   state.busy = true;
   Sound.play("bomb");
   if (typeof consumeLife === "function") consumeLife(); // a failed attempt costs a life
+  let _fails = 0;
+  if (!state.eventMode) {
+    const _fd = Save.load();
+    if (!_fd.failCounts || typeof _fd.failCounts !== "object") _fd.failCounts = {};
+    _fails = _fd.failCounts[state.level] = (_fd.failCounts[state.level] || 0) + 1;
+    Save.save(_fd);
+  }
   const lv = LEVELS[state.level % LEVELS.length];
   const overlay = document.getElementById("overlay");
   const card = overlay ? overlay.querySelector(".overlayCard") : null;
   if (card) card.classList.add("failed");
   document.getElementById("overlayEmoji").textContent = "😵";
   document.getElementById("overlayTitle").textContent = "Level Failed";
-  document.getElementById("overlaySub").textContent = `${reason}  ·  ${state.score} / ${lv.targetScore}`;
+  const _missed = levelGoals().filter((g, gi) => goalProgress(gi) < goalTotal(g)).map(goalSummary);
+  const _scoreShort = state.score < lv.targetScore;
+  document.getElementById("overlaySub").textContent = `${reason}  ·  ` +
+    (_scoreShort ? `${fmtShort(state.score)} / ${fmtShort(lv.targetScore)}` : "score reached") +
+    (_missed.length ? `\nStill needed: ${_missed.join(", ")}` : "") +
+    (_fails >= SKIP_AFTER_FAILS ? "\nStuck? A free ⏭️ skip is now on the booster bar." : "");
+  const _cf = document.getElementById("confetti"); if (_cf) _cf.innerHTML = "";
   document.getElementById("overlayStars").innerHTML = "";
   const nextBtn = document.getElementById("nextBtn");
   nextBtn.style.display = "";
@@ -8351,10 +8605,14 @@ function afterMove() {
     return;
   }
   const lv = LEVELS[state.level % LEVELS.length];
-  // Universal score-target check
+  // Win = score target reached AND every side-goal finished
+  updateGoalChips();
   if (state.score >= lv.targetScore) {
-    levelComplete();
-    return;
+    if (goalsDone()) { levelComplete(); return; }
+    if (!state._scoreDoneNoted) {
+      state._scoreDoneNoted = true;
+      showBanner("Score done — finish the goals!");
+    }
   }
   // Out of moves AND nothing left that can score → the level is lost.
   if (state.moveLimit && state.moveCount >= state.moveLimit && !canStillScore()) {
@@ -8374,6 +8632,25 @@ function afterMove() {
   // Booster UI needs to refresh because state.busy / state.undoSnapshot changed
   updateBoosterUI();
   checkBoardTutorials(); // a power/move may have introduced a new mechanic (explosive, star, …)
+  scheduleDeadlockCheck();
+}
+
+// Dead board rescue: if moves remain but there's no possible chain and nothing left to pop, the
+// player would be stuck (or forced to pay for a shuffle). Give the bowl a moment to settle, then
+// regroup it for free.
+let _deadlockTimer = null;
+function scheduleDeadlockCheck() {
+  clearTimeout(_deadlockTimer);
+  _deadlockTimer = setTimeout(() => {
+    if (state.busy || state.dragging || state.gameOver || state._completed || state._failed) return;
+    if (!state.levelInProgress && !state.endless) return;
+    if (state.moveLimit && state.moveCount >= state.moveLimit) return;
+    if (findHintTrio() || canStillScore()) return;
+    for (let k = 0; k < 12 && !findHintTrio(); k++) attackShuffle();
+    for (const b of state.balls) b.mergeFlashUntil = performance.now() + 500;
+    showBanner("No chains — reshuffled!");
+    Sound.play("plop");
+  }, 1600);
 }
 
 /* ---------------------- DAILY EVENT LEVEL ---------------------- */
@@ -8578,9 +8855,10 @@ function runBossAttack(lv) {
 
   setTimeout(() => {
     // pick attack
-    const attacks = ["block", "shuffle"];
+    const attacks = state.level >= 9 ? ["block", "shuffle", "freeze"] : ["block", "shuffle"];
     const pick = attacks[Math.floor(Math.random() * attacks.length)];
     if (pick === "block") attackBlock();
+    else if (pick === "freeze") attackFreeze();
     else attackShuffle();
     // Screen shake to sell the boss landing the hit
     shakeScreen(2.5, 380);
@@ -8610,6 +8888,16 @@ function attackBlock() {
     const b = candidates[i];
     b.blocked = true;
     b.emoji = "🪨";
+  }
+}
+
+// Freeze: ice over a few plain fruit (same frozen-fruit rules as elsewhere — chain across to chip).
+function attackFreeze() {
+  const candidates = state.balls.filter(b => !b.popping && !b._merging && !b.isPowerup && !b.blocked && !(b.lockCount > 0) && (b.size || 1) === 1);
+  shuffleInPlace(candidates);
+  for (let i = 0; i < Math.min(3, candidates.length); i++) {
+    candidates[i].lockCount = 2;
+    candidates[i].mergeFlashUntil = performance.now() + 600;
   }
 }
 
@@ -8713,7 +9001,7 @@ function levelComplete() {
     sub.textContent = `Defeated the ${lv.name} in ${state.moveCount} moves (par ${par}) · +${coinsEarned} 🪙`;
   } else {
     title.textContent = state.eventMode ? "🎪 Event Cleared!" : "Level Cleared!";
-    sub.textContent = `${state.moveCount} moves — par ${par} · +${coinsEarned} 🪙${eventBonus ? "  (incl. 🎪 +" + eventBonus + ")" : ""}`;
+    sub.textContent = `Score ${state.score.toLocaleString()} · ${state.moveCount} moves (par ${par}) · +${coinsEarned} 🪙${eventBonus ? "  (incl. 🎪 +" + eventBonus + ")" : ""}`;
   }
   starsDiv.innerHTML = "";
   for (let i = 0; i < 3; i++) {
@@ -8979,8 +9267,9 @@ document.getElementById("restartBtn").addEventListener("click", () => {
     startEndless();
     return;
   }
-  // Restarting an in-progress (not yet cleared) level counts as a give-up → costs a life
-  if (state.levelInProgress && !state._completed) {
+  // Restarting an in-progress (not yet cleared) level counts as a give-up → costs a life.
+  // A restart before your first move is free — you haven't attempted anything yet.
+  if (state.levelInProgress && !state._completed && state.moveCount > 0) {
     const data = tickLives();
     if (data.lives <= 0) { showLivesModal(); return; }
     consumeLife();
@@ -8992,6 +9281,7 @@ document.getElementById("restartBtn").addEventListener("click", () => {
 });
 
 document.getElementById("levelTag").addEventListener("click", openLevelSelect);
+document.getElementById("backBtn").addEventListener("click", openLevelSelect);
 
 document.getElementById("backToLevelsBtn").addEventListener("click", () => {
   // From the level-complete/-failed overlay → show level select. Clear any fail styling first.
@@ -9669,9 +9959,13 @@ const FEATURE_TUTORIALS = {
     body: "Stuck on a tough level? <b>PRESTIGE</b>! Bank your <b>⭐ stars</b> into a permanent <b>score multiplier</b> — the more stars, the bigger the boost. It only sets you back <b>5 levels</b>, so you keep almost everything (coins, upgrades, fruit) and blast right back through the wall, stronger. Each prestige also unlocks something new."
   },
   // --- first-encounter mechanic tutorials (fired by checkBoardTutorials when they first appear) ---
+  goals: {
+    icon: "🎯", title: "Level Goals",
+    body: "From here on, levels have <b>goals</b> as well as a score target — shown as chips under the score bar. <b>🍎 12</b> means pop 12 apples' worth (a size-5 apple counts as 5). <b>🎈 size 8+</b> means merge a fruit up to that size, then pop it. <b>🧊</b> means thaw every frozen fruit. Finish the goals <b>and</b> the score to clear the level."
+  },
   boss: {
     icon: "👹", title: "Boss Level!",
-    body: "Bosses have a <b>health bar</b> that drops as you score — hit the score target to defeat them. But they <b>attack</b> every few moves (turning fruit to rock or shuffling the board), and boss levels are <b>timed</b>. Score fast and don't run out the clock!"
+    body: "Bosses have a <b>health bar</b> that drops as you score — hit the score target to defeat them. But they <b>attack</b> every few moves (turning fruit to rock, freezing fruit, or shuffling the board), and boss levels are <b>timed</b>. Score fast and don't run out the clock!"
   },
   lockedFruit: {
     icon: "🧊", title: "Frozen Fruit",
@@ -9679,7 +9973,7 @@ const FEATURE_TUTORIALS = {
   },
   rockFruit: {
     icon: "🪨", title: "Rock!",
-    body: "A boss attack turned some fruit to <b>stone</b>. Rocks can't be chained, merged, or popped — they just take up space. Work your chains <b>around</b> them and keep scoring to beat the boss."
+    body: "A boss attack turned some fruit to <b>stone</b>. Rocks can't be chained or merged, but they <b>crumble</b> when you <b>pop a merged fruit right next to them</b>. Build a big fruit beside the rocks and pop it to clear them out."
   },
   explosive: {
     icon: "💣", title: "Explosive Fruit!",
@@ -9724,6 +10018,7 @@ function checkBoardTutorials() {
   const lv = LEVELS[state.level % LEVELS.length];
   const has = (fn) => state.balls.some(b => !b.popping && !b._merging && fn(b));
   if (lv.boss && !featureTutSeen("boss")) return showFeatureTutorial("boss");
+  if (lv.goals && lv.goals.length && !featureTutSeen("goals")) return showFeatureTutorial("goals");
   if (!featureTutSeen("lockedFruit") && has(b => b.lockCount > 0)) return showFeatureTutorial("lockedFruit");
   if (!featureTutSeen("explosive")  && has(b => b.isExplosive))    return showFeatureTutorial("explosive");
   if (!featureTutSeen("rockFruit")  && has(b => b.blocked))        return showFeatureTutorial("rockFruit");
@@ -9750,11 +10045,13 @@ function showInteractiveTip(step) {
   if (!el) return;
   el.textContent = TUTORIAL_TIPS[step] || "";
   el.classList.add("show");
+  document.body.classList.add("tipShowing");
 }
 
 function hideInteractiveTip() {
   const el = document.getElementById("tutorialHint");
   if (el) el.classList.remove("show");
+  document.body.classList.remove("tipShowing");
 }
 
 function tutorialOnChain() {
@@ -9813,14 +10110,18 @@ function skipLevelGemCost() {
   return 0; // FREE skip (testing aid — advance instantly). Re-add a gem cost later if desired.
 }
 
+const SKIP_AFTER_FAILS = 2;
 function updateBoosterUI() {
   const data = Save.load();
   document.querySelectorAll(".boosterIcon").forEach(btn => {
     const name = btn.dataset.booster;
     const lbl = btn.querySelector(".bCost");
     if (name === "skip") {
-      // Skip is FREE now — available immediately, except in endless or once the level is cleared.
-      const inSkippable = !state.endless && !state.eventMode && !state._completed;
+      // Skip is a FREE safety valve, not a default option: it appears once you've failed this
+      // level twice (so nobody is ever hard-stuck), and never in endless/events.
+      const fails = (data.failCounts || {})[state.level] || 0;
+      const inSkippable = !state.endless && !state.eventMode && !state._completed && fails >= SKIP_AFTER_FAILS;
+      btn.style.display = inSkippable ? "" : "none";
       btn.disabled = !inSkippable;
       if (lbl) lbl.textContent = "FREE";
       return;
@@ -10808,9 +11109,45 @@ function renderHomeGoalsCard() {
   card.querySelectorAll(".goalClaim").forEach(b => b.addEventListener("click", () => claimQuest(b.dataset.quest)));
 }
 
+// Home-screen features open up as the player progresses, so a brand-new player sees PLAY and
+// little else. data-unlock="N" = available once level N has been cleared.
+function applyHomeUnlocks() {
+  const data = Save.load();
+  const cleared = data.unlocked || 0; // index of the highest unlocked level == levels cleared
+  document.querySelectorAll("#homeOverlay .homeModeBtn[data-unlock]").forEach(btn => {
+    const need = parseInt(btn.dataset.unlock, 10) || 0;
+    const locked = cleared < need && (data.prestige || 0) === 0;
+    btn.classList.toggle("locked", locked);
+    const lbl = btn.querySelector(".hmLabel");
+    if (lbl) {
+      if (!lbl.dataset.name) lbl.dataset.name = lbl.textContent;
+      lbl.textContent = locked ? `🔒 Lv ${need}` : lbl.dataset.name;
+    }
+  });
+  // Daily goal/challenge cards only once the basics are learned
+  const early = cleared < 3 && (data.prestige || 0) === 0;
+  for (const id of ["homeGoalsCard", "homeDailyCard"]) {
+    const el = document.getElementById(id); if (el) el.classList.toggle("homeHidden", early);
+  }
+  const sub = document.getElementById("playSub");
+  if (sub) {
+    const idx = Math.min(cleared, LEVELS.length - 1);
+    const w = WORLDS[worldOfLevel(idx) - 1];
+    sub.textContent = data.seenTutorial ? `Level ${idx + 1} · ${w.emoji} ${w.name}` : "";
+  }
+}
+document.querySelector("#homeOverlay .homeCard").addEventListener("click", (ev) => {
+  const btn = ev.target.closest(".homeModeBtn.locked");
+  if (!btn) return;
+  ev.stopPropagation(); ev.preventDefault();
+  showBanner(`🔒 Unlocks at level ${btn.dataset.unlock}`);
+  Sound.play("pop");
+}, true);
+
 function showHomeScreen() {
   document.getElementById("homeOverlay").classList.add("active");
   state.busy = true;
+  applyHomeUnlocks();
   tickDailyStreak();
   renderHomeStreakCard();
   renderHomeAfkCard();
