@@ -19,8 +19,7 @@
     user-select: none;
   }
 
-  /* Lantern Dusk — plain backdrop for now. Each world gets its own background later:
-     drop a design in per world with  body[data-world="N"] { --world-bg: url(...); }  */
+  /* Lantern Dusk — each world has its own background (bg/world-NN.svg) set through --world-bg. */
   body {
     min-height: 100vh;
     background-color: #1E2542;
@@ -33,6 +32,18 @@
     color: #F6EAD2;
   }
   #worldFx { display: none; }
+  body[data-world="1"] { --world-bg: url("bg/world-01.svg"); }
+  body[data-world="2"] { --world-bg: url("bg/world-02.svg"); }
+  body[data-world="3"] { --world-bg: url("bg/world-03.svg"); }
+  body[data-world="4"] { --world-bg: url("bg/world-04.svg"); }
+  body[data-world="5"] { --world-bg: url("bg/world-05.svg"); }
+  body[data-world="6"] { --world-bg: url("bg/world-06.svg"); }
+  body[data-world="7"] { --world-bg: url("bg/world-07.svg"); }
+  body[data-world="8"] { --world-bg: url("bg/world-08.svg"); }
+  body[data-world="9"] { --world-bg: url("bg/world-09.svg"); }
+  body[data-world="10"] { --world-bg: url("bg/world-10.svg"); }
+  /* Wide screens: the art is portrait, so keep the lower scenery in view instead of the middle band. */
+  @media (min-aspect-ratio: 1/1) { body { background-position: center 82%; } }
 
 
   /* Vignette overlay — sits above scene but below content. Pulls the eye centerward. */
