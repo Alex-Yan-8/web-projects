@@ -4234,7 +4234,7 @@ const LEVELS = [
   { animal: "🦊", name: "Fox",         speech: "Merge a size-6 fruit, then pop it!",               targetScore: 3000,  parMoves: 9,  allowedTypes: ["apple", "banana", "grape"], goals: [{ kind: "grow", size: 6, n: 1 }] },
   { animal: "🐶", name: "Dog",         speech: "Drag through frozen fruit to thaw it!", targetScore: 5000,  parMoves: 12, lockedSpawns: 2, goals: [{ kind: "thaw" }] },
   { boss: true, animal: "👹", name: "Grumpy Ogre",  speech: "I'LL CRUSH YOU!",     targetScore: 7500,  parMoves: 12, attackEveryN: 5 },
-  { animal: "🐼", name: "Panda",       speech: "Thaw all three, then pop a big one!",   targetScore: 12000,  parMoves: 14, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 7, n: 1 }] },
+  { animal: "🐼", name: "Panda",       speech: "Thaw all three, then pop a big one!",   targetScore: 12000,  parMoves: 16, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 7, n: 1 }] },
   { animal: "🦁", name: "Lion",        speech: "Oranges are TRIPLE — I want 14!",      targetScore: 20000, parMoves: 14, multipliers: { orange: 3 }, goals: [{ kind: "collect", type: "orange", n: 14 }] },
   { animal: "🐸", name: "Frog",        speech: "No apples — grow two size-10 fruit!",       targetScore: 30000, parMoves: 15, allowedTypes: ["banana", "grape", "orange"], goals: [{ kind: "grow", size: 10, n: 2 }] },
   { boss: true, animal: "🧙‍♂️", name: "Dark Wizard", speech: "YOU SHALL NOT PASS!", targetScore: 32000, parMoves: 16, attackEveryN: 4 },
@@ -4245,13 +4245,13 @@ const LEVELS = [
   { boss: true, animal: "🦖", name: "T-Rex",  speech: "STOMP STOMP STOMP!",        targetScore: 80000,  parMoves: 22, attackEveryN: 4 },
   { animal: "🐺", name: "Wolf",        speech: "Hunt for big merges — three size-10s!",            targetScore: 84000,  parMoves: 22, goals: [{ kind: "grow", size: 10, n: 3 }] },
   { animal: "🐻", name: "Bear",        speech: "Honey-sweet: bananas and grapes!",        targetScore: 100000,  parMoves: 23, goals: [{ kind: "collect", type: "banana", n: 18 }, { kind: "collect", type: "grape", n: 18 }] },
-  { animal: "🦒", name: "Giraffe",     speech: "Thaw them, then reach for a size 14!",              targetScore: 115000,  parMoves: 25, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 14, n: 1 }] },
+  { animal: "🦒", name: "Giraffe",     speech: "Thaw them, then reach for a size 14!",              targetScore: 100000,  parMoves: 25, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 14, n: 1 }] },
   { animal: "🐧", name: "Penguin",     speech: "Slide into apples and oranges!",            targetScore: 130000, parMoves: 26, goals: [{ kind: "collect", type: "apple", n: 20 }, { kind: "collect", type: "orange", n: 20 }] },
   { boss: true, animal: "🐙", name: "Octopus", speech: "EIGHT-ARMED FURY!",        targetScore: 170000, parMoves: 28, attackEveryN: 4 },
   { animal: "🦘", name: "Kangaroo",    speech: "Hop hop — three size-12 pops!",                  targetScore: 175000, parMoves: 27, goals: [{ kind: "grow", size: 12, n: 3 }] },
   { animal: "🦦", name: "Otter",       speech: "Cute but ruthless: grapes and ice!",              targetScore: 190000, parMoves: 29, lockedSpawns: 4, goals: [{ kind: "collect", type: "grape", n: 24 }, { kind: "thaw" }] },
-  { animal: "🦛", name: "Hippo",       speech: "BIG fruits welcome — two size-16s!",             targetScore: 205000, parMoves: 30, goals: [{ kind: "grow", size: 16, n: 2 }] },
-  { animal: "🐊", name: "Crocodile",   speech: "Snap up apples and bananas!",           targetScore: 230000, parMoves: 31, goals: [{ kind: "collect", type: "apple", n: 22 }, { kind: "collect", type: "banana", n: 22 }] },
+  { animal: "🦛", name: "Hippo",       speech: "BIG fruits welcome — two size-16s!",             targetScore: 190000, parMoves: 30, goals: [{ kind: "grow", size: 16, n: 2 }] },
+  { animal: "🐊", name: "Crocodile",   speech: "Snap up apples and bananas!",           targetScore: 215000, parMoves: 31, goals: [{ kind: "collect", type: "apple", n: 22 }, { kind: "collect", type: "banana", n: 22 }] },
   { boss: true, animal: "🦅", name: "Phoenix", speech: "RISE AND BURN!",           targetScore: 310000, parMoves: 32, attackEveryN: 3 },
   { animal: "🐬", name: "Dolphin",     speech: "Splash into four size-12 pops!",      targetScore: 275000, parMoves: 32, goals: [{ kind: "grow", size: 12, n: 4 }] },
   { animal: "🦌", name: "Deer",        speech: "Quiet, quick: thaw five, grab oranges!",                targetScore: 280000, parMoves: 33, lockedSpawns: 5, goals: [{ kind: "thaw" }, { kind: "collect", type: "orange", n: 24 }] },
@@ -4259,7 +4259,7 @@ const LEVELS = [
   { animal: "🐢", name: "Turtle",      speech: "Slow and steady: three fruits, 16 each.",                targetScore: 320000, parMoves: 34, goals: [{ kind: "collect", type: "apple", n: 16 }, { kind: "collect", type: "grape", n: 16 }, { kind: "collect", type: "orange", n: 16 }] },
   { boss: true, animal: "🐲", name: "Kraken",  speech: "FINAL DEEP. NO MERCY.",   targetScore: 370000, parMoves: 35, attackEveryN: 3 },
   // === WORLD 7 — Tundra ===
-  { animal: "🐧", name: "Ice Penguin",  speech: "Frosty fruit — thaw it, then go big!",                targetScore: 370000,  parMoves: 34, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 14, n: 2 }] },
+  { animal: "🐧", name: "Ice Penguin",  speech: "Frosty fruit — thaw it, then go big!",                targetScore: 350000,  parMoves: 34, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 14, n: 2 }] },
   { animal: "🦌", name: "Caribou",       speech: "Apples are TRIPLE in the cold — 30!",     targetScore: 510000,  parMoves: 34, multipliers: { apple: 3 }, goals: [{ kind: "collect", type: "apple", n: 30 }] },
   { animal: "🦊", name: "Snow Fox",      speech: "No bananas — one size 20 and 20 grapes!",            targetScore: 620000,  parMoves: 35, allowedTypes: ["apple","grape","orange"], goals: [{ kind: "grow", size: 20, n: 1 }, { kind: "collect", type: "grape", n: 20 }] },
   { animal: "🐻‍❄️", name: "Polar Bear", speech: "Thaw for warmth, then oranges!",              targetScore: 380000,  parMoves: 35, lockedSpawns: 4, goals: [{ kind: "thaw" }, { kind: "collect", type: "orange", n: 24 }] },
@@ -4267,20 +4267,20 @@ const LEVELS = [
   // === WORLD 8 — Reef ===
   { animal: "🐟", name: "Clownfish",     speech: "Splash into three size-15s!",              targetScore: 440000,  parMoves: 36, goals: [{ kind: "grow", size: 15, n: 3 }] },
   { animal: "🦀", name: "Crab",          speech: "Pinch 32 grapes for ×3!",                targetScore: 680000, parMoves: 36, multipliers: { grape: 3 }, goals: [{ kind: "collect", type: "grape", n: 32 }] },
-  { animal: "🐢", name: "Sea Turtle",    speech: "Steady pop: thaw four, two size-18s.",              targetScore: 450000, parMoves: 37, lockedSpawns: 4, goals: [{ kind: "thaw" }, { kind: "grow", size: 18, n: 2 }] },
+  { animal: "🐢", name: "Sea Turtle",    speech: "Steady pop: thaw four, two size-18s.",              targetScore: 420000, parMoves: 37, lockedSpawns: 4, goals: [{ kind: "thaw" }, { kind: "grow", size: 18, n: 2 }] },
   { animal: "🦑", name: "Squid",         speech: "Inky tangles: bananas and oranges!",                 targetScore: 850000, parMoves: 37, allowedTypes: ["banana","grape","orange"], goals: [{ kind: "collect", type: "banana", n: 26 }, { kind: "collect", type: "orange", n: 26 }] },
-  { boss: true, animal: "🦈", name: "Reef Shark", speech: "BLOOD IN THE WATER!",         targetScore: 620000, parMoves: 39, attackEveryN: 3 },
+  { boss: true, animal: "🦈", name: "Reef Shark", speech: "BLOOD IN THE WATER!",         targetScore: 550000, parMoves: 39, attackEveryN: 3 },
   // === WORLD 9 — Nebula ===
   { animal: "👽", name: "Voyager",       speech: "Cosmic combos — three size-16s!",                 targetScore: 500000, parMoves: 38, goals: [{ kind: "grow", size: 16, n: 3 }] },
-  { animal: "🛸", name: "Saucer",        speech: "Oranges ×4 — beam up 36!",          targetScore: 820000, parMoves: 40, multipliers: { orange: 4 }, goals: [{ kind: "collect", type: "orange", n: 36 }] },
+  { animal: "🛸", name: "Saucer",        speech: "Oranges ×4 — beam up 36!",          targetScore: 760000, parMoves: 40, multipliers: { orange: 4 }, goals: [{ kind: "collect", type: "orange", n: 36 }] },
   { animal: "🌠", name: "Comet",         speech: "Streak to size 22, plus 24 apples!",           targetScore: 520000, parMoves: 41, goals: [{ kind: "grow", size: 22, n: 1 }, { kind: "collect", type: "apple", n: 24 }] },
   { animal: "☄️", name: "Meteor",        speech: "Frozen meteors — thaw them, then go big!",    targetScore: 540000, parMoves: 41, lockedSpawns: 4, goals: [{ kind: "thaw" }, { kind: "grow", size: 18, n: 2 }] },
   { boss: true, animal: "🌌", name: "Cosmic Hydra", speech: "GALACTIC FURY!",            targetScore: 740000, parMoves: 42, attackEveryN: 3 },
   // === WORLD 10 — Crystal Core ===
-  { animal: "💠", name: "Lapidary",      speech: "Bananas ×5 in the core — 40 of them!",             targetScore: 1100000, parMoves: 41, multipliers: { banana: 5 }, goals: [{ kind: "collect", type: "banana", n: 40 }] },
-  { animal: "🪨", name: "Geode",         speech: "Crack the ice, then two size-20s!",                  targetScore: 660000, parMoves: 42, lockedSpawns: 5, goals: [{ kind: "thaw" }, { kind: "grow", size: 20, n: 2 }] },
-  { animal: "✨", name: "Prism",         speech: "Light it up — four size-16s!",                        targetScore: 680000, parMoves: 42, goals: [{ kind: "grow", size: 16, n: 4 }] },
-  { animal: "🔮", name: "Oracle",        speech: "Foresee it: apples, grapes, one size 24.",          targetScore: 700000, parMoves: 43, goals: [{ kind: "collect", type: "apple", n: 28 }, { kind: "collect", type: "grape", n: 28 }, { kind: "grow", size: 24, n: 1 }] },
+  { animal: "💠", name: "Lapidary",      speech: "Bananas ×5 in the core — 40 of them!",             targetScore: 1000000, parMoves: 41, multipliers: { banana: 5 }, goals: [{ kind: "collect", type: "banana", n: 40 }] },
+  { animal: "🪨", name: "Geode",         speech: "Crack the ice, then two size-20s!",                  targetScore: 640000, parMoves: 42, lockedSpawns: 5, goals: [{ kind: "thaw" }, { kind: "grow", size: 20, n: 2 }] },
+  { animal: "✨", name: "Prism",         speech: "Light it up — four size-16s!",                        targetScore: 650000, parMoves: 42, goals: [{ kind: "grow", size: 16, n: 4 }] },
+  { animal: "🔮", name: "Oracle",        speech: "Foresee it: apples, grapes, one size 24.",          targetScore: 670000, parMoves: 43, goals: [{ kind: "collect", type: "apple", n: 28 }, { kind: "collect", type: "grape", n: 28 }, { kind: "grow", size: 24, n: 1 }] },
   { boss: true, animal: "👑", name: "Sovereign", speech: "I AM THE END. PROVE WORTHY.", targetScore: 850000, parMoves: 45, attackEveryN: 3 }
 ];
 
@@ -4576,7 +4576,7 @@ function startLevel(i, fromPlayer = false) {
   // Endless never fails this way; the L1 tutorial is also exempt so a fumbling new player can't fail it.
   const noFail = !!state._startingEndless || i === 0;
   state.moveLimit = noFail ? 0 : (lv.moveLimit || Math.ceil((lv.parMoves || 20) * MOVE_LIMIT_MULT));
-  state.timeLimit = noFail ? 0 : (lv.timeLimit != null ? lv.timeLimit : (lv.boss ? Math.max(BOSS_TIME_BASE + i * 3, Math.round(30 + (lv.parMoves || 20) * 5.5)) : 0));
+  state.timeLimit = noFail ? 0 : (lv.timeLimit != null ? lv.timeLimit : (lv.boss ? Math.max(BOSS_TIME_BASE + i * 3, Math.round(40 + (lv.parMoves || 20) * 6.5)) : 0));
   state.timeLeft = state.timeLimit;
   state._lastTimerSec = -1;
   // Reset Hype meter + the once-per-level frenzy; cache prestige-derived scoring values for this level
