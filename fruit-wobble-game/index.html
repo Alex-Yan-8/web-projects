@@ -3326,6 +3326,9 @@
   }
   .gachaSpinBtn { white-space: nowrap; font-size: clamp(16px, 4.8vw, 20px); letter-spacing: 1px; padding: 13px 18px; width: min(100%, 300px); box-sizing: border-box; }
   .livesCard .btnRow + .btnRow { margin-top: 16px; }
+  #boosterRow { justify-content: center; gap: clamp(14px, 9vw, 46px); }
+  #overlayUnlock { margin: -6px auto 16px; padding: 7px 16px; width: fit-content; max-width: 100%; border-radius: 999px; font-weight: 800; font-size: 15px; color: var(--ld-night); background: var(--amber-grad); box-shadow: var(--amber-shadow), 0 3px 0 var(--ld-amber-d); animation: unlockPop 0.5s 1.3s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes unlockPop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
   /* Menus keep a phone-width column on desktop instead of stretching */
   .cosmeticsCard { width: 460px; max-width: 92vw; box-sizing: border-box; }
 
@@ -3420,6 +3423,7 @@
     <h2 id="overlayTitle">Yummy!</h2>
     <p id="overlaySub">The monkey is full.</p>
     <div id="overlayStars"></div>
+    <div id="overlayUnlock"></div>
     <div class="btnRow">
       <button class="nextBtn altBtn" id="backToLevelsBtn">Levels</button>
       <button class="nextBtn" id="nextBtn">Next Level →</button>
@@ -3457,9 +3461,9 @@
     <button id="playBtn" type="button"><span class="playMain">PLAY</span><span class="playSub" id="playSub"></span></button>
     <div class="homeModeGrid">
       <button class="homeModeBtn" id="upgradesHomeBtn" type="button" data-unlock="2"><span class="hmIcon">🛠️</span><span class="hmLabel">Upgrades</span></button>
-      <button class="homeModeBtn" id="cosmeticsHomeBtn" type="button" data-unlock="3"><span class="hmIcon">🎨</span><span class="hmLabel">Cosmetics</span></button>
-      <button class="homeModeBtn" id="endlessHomeBtn" type="button" data-unlock="5"><span class="hmIcon">♾️</span><span class="hmLabel">Endless</span></button>
-      <button class="homeModeBtn" id="petsHomeBtn" type="button" data-unlock="7"><span class="hmIcon">🐾</span><span class="hmLabel">Pets</span></button>
+      <button class="homeModeBtn" id="cosmeticsHomeBtn" type="button" data-unlock="4"><span class="hmIcon">🎨</span><span class="hmLabel">Cosmetics</span></button>
+      <button class="homeModeBtn" id="endlessHomeBtn" type="button" data-unlock="6"><span class="hmIcon">♾️</span><span class="hmLabel">Endless</span></button>
+      <button class="homeModeBtn" id="petsHomeBtn" type="button" data-unlock="8"><span class="hmIcon">🐾</span><span class="hmLabel">Pets</span></button>
       <button class="homeModeBtn" id="seasonHomeBtn" type="button" data-unlock="10"><span class="hmIcon">🏵️</span><span class="hmLabel">Season</span></button>
       <button class="homeModeBtn" id="prestigeHomeBtn" type="button" data-unlock="12"><span class="hmIcon">✨</span><span class="hmLabel">Prestige</span></button>
     </div>
@@ -3509,7 +3513,7 @@
       <h2 class="profileTitle" style="margin: 0;">📖 Fruit Powers</h2>
       <div style="width:38px; flex-shrink:0;"></div>
     </div>
-    <div class="codexHint">Charge a fruit's power by popping merged fruits of its own type, then tap its icon during play to activate.</div>
+    <div class="codexHint">Pop a fruit to charge its power. Tap its icon when it glows.</div>
     <div class="codexSection">
       <div class="cosmeticsSectionTitle">Base Fruits</div>
       <div id="codexBaseList"></div>
@@ -3556,7 +3560,7 @@
     </div>
     <h2 class="profileTitle" style="text-align:center; margin: 6px 0 4px;">✨ Prestige</h2>
     <p style="text-align:center; color:#AEB6D6; font-size:13px; margin: 2px 14px 12px;">
-      Reset all level progress, coins, and upgrades. In return you gain a permanent <b>+25%</b> bonus to all coins and score, stacking with each prestige.
+      Turn your ⭐ into a <b>permanent score boost</b>. You drop back 5 levels and keep everything else.
     </p>
     <div id="prestigeStatus" style="text-align:center; font-weight:900; font-size:18px; color:#F2B76B; margin: 8px 0 14px;"></div>
     <div style="text-align:center;">
@@ -3573,7 +3577,7 @@
       <div class="gemPill"><span class="gemIcon">💎</span><span class="gemCount">0</span></div>
     </div>
     <h2 class="profileTitle" style="text-align:center; margin: 6px 0 4px;">🐾 Companion Pets</h2>
-    <div class="cosmeticsSectionTitle" style="margin-top:8px;">Pets give passive bonuses while equipped.</div>
+    <div class="cosmeticsSectionTitle" style="margin-top:8px;">Equip one pet for a bonus.</div>
     <div class="petsGrid" id="petsGrid"></div>
   </div>
 </div>
@@ -3608,7 +3612,7 @@
       <h2 class="profileTitle">Fruit Loadout</h2>
       <div style="width:38px; flex-shrink:0;"></div>
     </div>
-    <div class="loadoutHint">Tap to toggle which fruits appear in your puzzle. Min 2. Unlocked support fruits from the gacha can also be played.</div>
+    <div class="loadoutHint">Tap to choose which fruit appear. Pick at least 2.</div>
     <div class="loadoutChips" id="hubLoadoutChips"></div>
   </div>
 </div>
@@ -3620,7 +3624,7 @@
       <h2 class="profileTitle">🍌 Fruit Skills</h2>
       <div class="gemPill"><span class="gemIcon">💎</span><span class="gemCount">0</span></div>
     </div>
-    <div class="loadoutHint">Powers start weak and grow to their <b>prime</b>. Spend 💎 (earned from prestige) to master each fruit.</div>
+    <div class="loadoutHint">Spend 💎 to make each fruit's power stronger.</div>
     <div id="fruitSkillsList"></div>
   </div>
 </div>
@@ -3632,7 +3636,7 @@
       <h2 class="profileTitle">⭐ Skill Tree</h2>
       <div class="gemPill"><span class="gemIcon">⭐</span><span class="skStarCount">0</span></div>
     </div>
-    <div class="loadoutHint">Spend the ⭐ stars you earn from levels on permanent <b>global</b> perks. (This does <b>not</b> reduce your prestige multiplier.)</div>
+    <div class="loadoutHint">Spend ⭐ on permanent perks. Your prestige boost is not affected.</div>
     <div id="skillTreeList"></div>
   </div>
 </div>
@@ -3761,28 +3765,18 @@
   <div class="overlayCard tutorialCard">
     <div class="tutStep" data-step="0">
       <div class="tutBig">🎯</div>
-      <h2>The Goal</h2>
-      <p>Fill the <b>score bar</b> to the target before you run out of <b>moves</b>. Do it by merging and popping fruit. Here's how 👇</p>
+      <h2>Fill the Score Bar</h2>
+      <p>Merge fruit, then pop it for points.</p>
     </div>
     <div class="tutStep" data-step="1" hidden>
       <div class="tutBig">🍎🍎🍎</div>
-      <h2>1 · Drag to Merge</h2>
-      <p>Drag across <b>3 or more fruit of the SAME color</b>. They combine into one <b>bigger fruit</b> where your drag ends. (Each drag is one move.)</p>
+      <h2>Drag to Merge</h2>
+      <p>Drag across <b>3 or more</b> matching fruit. They join into one <b>bigger</b> fruit.</p>
     </div>
     <div class="tutStep" data-step="2" hidden>
-      <div class="tutBig">👆💥</div>
-      <h2>2 · Tap to Pop</h2>
-      <p>Tap a <b>merged (bigger) fruit</b> to pop it for points. The <b>bigger</b> the fruit, the <b>way more</b> it scores — so merge big before you pop!</p>
-    </div>
-    <div class="tutStep" data-step="3" hidden>
-      <div class="tutBig">⚡🔥</div>
-      <h2>3 · Build HYPE</h2>
-      <p>Every pop fills your <b>HYPE multiplier</b> (top of screen). Keep popping to ramp it up to <b>×5</b> — it multiplies ALL your points. It drains if you stop, so keep the combo rolling!</p>
-    </div>
-    <div class="tutStep" data-step="4" hidden>
-      <div class="tutBig">🍊✨</div>
-      <h2>4 · Fire Powers</h2>
-      <p>Popping also charges the <b>power icons</b> above the jar. When one glows, <b>tap it</b> for a big effect (grow fruit, bombs, score, and more).</p>
+      <div class="tutBig">💥</div>
+      <h2>Tap to Pop</h2>
+      <p>Tap a <b>bigger fruit</b> to pop it. Bigger fruit scores more.</p>
     </div>
     <div class="tutDots" id="tutDots"></div>
     <div class="btnRow">
@@ -3888,22 +3882,22 @@ const POP_GRACE        = 15;   // frames of "no settle-damping" granted to every
                                //   merge/refill, so surrounding fruit fall fast to fill the gap
 
 const FRUITS = [
-  { type: "apple",  emoji: "🍎", color: "#E8887A", hi: "#F6C4BB", material: "glossy",  powerName: "Trade",        desc: "Convert all apples on the board into a fruit you pick" },
-  { type: "banana", emoji: "🍌", color: "#F3D27E", hi: "#FAEBC2", material: "matte",   powerName: "Shuffle",      desc: "Re-group size-1 bubbles into same-color clusters" },
-  { type: "grape",  emoji: "🍇", color: "#B69BE0", hi: "#DCCFF1", material: "pearl",   powerName: "Cluster Bomb", desc: "Up to 3 random grapes become explosive — chains pop in cascades" },
-  { type: "orange", emoji: "🍊", color: "#F2A968", hi: "#F9D6B5", material: "dimpled", powerName: "Sunshine",     desc: "Spawn a star powerup that fully pops nearby fruits when chained" },
+  { type: "apple",  emoji: "🍎", color: "#E8887A", hi: "#F6C4BB", material: "glossy",  powerName: "Trade",        desc: "Turn every apple into a fruit you pick" },
+  { type: "banana", emoji: "🍌", color: "#F3D27E", hi: "#FAEBC2", material: "matte",   powerName: "Shuffle",      desc: "Sort small fruit into matching groups" },
+  { type: "grape",  emoji: "🍇", color: "#B69BE0", hi: "#DCCFF1", material: "pearl",   powerName: "Cluster Bomb", desc: "Turn up to 3 grapes into bombs" },
+  { type: "orange", emoji: "🍊", color: "#F2A968", hi: "#F9D6B5", material: "dimpled", powerName: "Sunshine",     desc: "Drop a star that grows nearby fruit" },
 ];
 
 // Support fruits — pulled from the gacha but never spawn in puzzle play.
 // Each has its own activatable power. Slot appears in the power row once unlocked (tier >= 1).
 // They charge slowly via ANY pop (since they aren't pop-able themselves).
 const NEW_FRUITS = [
-  { type: "strawberry", emoji: "🍓", color: "#e85070", hi: "#ffc8d0", powerName: "Garden Bomb", desc: "Grow many fruits + T4-5: plant a MEGA-strawberry (T5 auto-pops for huge score)" },
-  { type: "cherry",     emoji: "🍒", color: "#c01030", hi: "#ff90a0", powerName: "Sweet Frenzy", desc: "Next N chains score ×M — T5: 12 chains at ×5" },
-  { type: "kiwi",       emoji: "🥝", color: "#8aa830", hi: "#cce490", powerName: "Time Stop",   desc: "Slow physics — T4 nearly freezes, T5 FULLY FREEZES for 10s of free planning" },
-  { type: "mango",      emoji: "🥭", color: "#e89030", hi: "#ffd8a0", powerName: "Mango Storm", desc: "Spawn giant mangos — T5: 7 size-12 mangos that auto-pop for massive score" },
-  { type: "coconut",    emoji: "🥥", color: "#8a5a30", hi: "#d8a878", powerName: "Demolition", desc: "Pop biggest fruits — T4: all size≥3 at ×2, T5: NUKE the entire board at ×3 score" },
-  { type: "blueberry",  emoji: "🫐", color: "#3050a8", hi: "#90a8d8", powerName: "Overcharge", desc: "Charge boost to all powers — T4-5: full charge to everything, T5: auto-fires one for FREE" }
+  { type: "strawberry", emoji: "🍓", color: "#e85070", hi: "#ffc8d0", powerName: "Garden Bomb", desc: "Grow lots of fruit at once" },
+  { type: "cherry",     emoji: "🍒", color: "#c01030", hi: "#ff90a0", powerName: "Sweet Frenzy", desc: "Your next chains score extra" },
+  { type: "kiwi",       emoji: "🥝", color: "#8aa830", hi: "#cce490", powerName: "Time Stop",   desc: "Slow everything down so you can plan" },
+  { type: "mango",      emoji: "🥭", color: "#e89030", hi: "#ffd8a0", powerName: "Mango Storm", desc: "Drop giant mangos into the bowl" },
+  { type: "coconut",    emoji: "🥥", color: "#8a5a30", hi: "#d8a878", powerName: "Demolition", desc: "Pop the biggest fruit on the board" },
+  { type: "blueberry",  emoji: "🫐", color: "#3050a8", hi: "#90a8d8", powerName: "Overcharge", desc: "Charge all your other powers" }
 ];
 const FRUIT_BY_TYPE = Object.fromEntries([...FRUITS, ...NEW_FRUITS].map(f => [f.type, f]));
 function activeFruitPool() {
@@ -4234,10 +4228,10 @@ function worldOfLevel(idx) { return Math.min(WORLDS.length, Math.floor(idx / 5) 
 
 const LEVELS = [
   { animal: "🐵", name: "Monkey",      speech: "Pop fruits for points!",         targetScore: 500,   parMoves: 6 },
-  { animal: "🐰", name: "Rabbit",      speech: "Pop 8 apples — they're double points!",       targetScore: 1000,  parMoves: 8,  multipliers: { apple: 2 }, goals: [{ kind: "collect", type: "apple", n: 8 }] },
-  { animal: "🐱", name: "Cat",         speech: "Chain across frozen fruit to thaw it!",    targetScore: 1800,  parMoves: 9,  lockedSpawns: 2, goals: [{ kind: "thaw" }] },
+  { animal: "🐰", name: "Rabbit",      speech: "Merge big, then pop!",          targetScore: 1000,  parMoves: 8 },
+  { animal: "🐱", name: "Cat",         speech: "Pop 8 apples — they're double!", targetScore: 1800,  parMoves: 9,  multipliers: { apple: 2 }, goals: [{ kind: "collect", type: "apple", n: 8 }] },
   { animal: "🦊", name: "Fox",         speech: "Merge a size-6 fruit, then pop it!",               targetScore: 3000,  parMoves: 9,  allowedTypes: ["apple", "banana", "grape"], goals: [{ kind: "grow", size: 6, n: 1 }] },
-  { animal: "🐶", name: "Dog",         speech: "Bananas are double — bring me 12!", targetScore: 4500,  parMoves: 10, multipliers: { banana: 2 }, goals: [{ kind: "collect", type: "banana", n: 12 }] },
+  { animal: "🐶", name: "Dog",         speech: "Drag through frozen fruit to thaw it!", targetScore: 3800,  parMoves: 10, lockedSpawns: 2, goals: [{ kind: "thaw" }] },
   { boss: true, animal: "👹", name: "Grumpy Ogre",  speech: "I'LL CRUSH YOU!",     targetScore: 6500,  parMoves: 12, attackEveryN: 5 },
   { animal: "🐼", name: "Panda",       speech: "Thaw all three, then pop a big one!",   targetScore: 8500,  parMoves: 12, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 7, n: 1 }] },
   { animal: "🦁", name: "Lion",        speech: "Oranges are TRIPLE — I want 14!",      targetScore: 11000, parMoves: 14, multipliers: { orange: 3 }, goals: [{ kind: "collect", type: "orange", n: 14 }] },
@@ -4514,7 +4508,7 @@ function initBoard() {
   // 💣 Random bomb-cell gimmick — from world 2+, a small chance each level has 1-2 starting bombs.
   // Bombs reuse the existing isExplosive cluster-pop mechanics.
   const world = worldOfLevel(state.level);
-  if (world >= 1) {
+  if (state.level >= 7 || state.endless) { // bombs wait until the basics, goals and the first boss are learned
     const bombCount = Math.random() < 0.55 ? (Math.random() < 0.4 ? 2 : 1) : 0;
     if (bombCount > 0) {
       const pool = state.balls.filter(b => !b.lockCount && !b.isExplosive);
@@ -4747,6 +4741,7 @@ function updateBossUI() {
 function renderPowerRow() {
   const row = document.getElementById("powerRow");
   row.innerHTML = "";
+  row.style.visibility = featureOpen(1) || state.endless ? "" : "hidden"; // level 1 is just merge and pop
   const lv = LEVELS[state.level % LEVELS.length];
   const saveData = Save.load();
   const inPoolTypes = activeFruitPool().map(f => f.type);
@@ -4831,6 +4826,7 @@ function chargePower(type, amount) {
   const after = state.powers[type];
   if (before < 100 && after >= 100) {
     Sound.play("rainbow"); // full charge jingle
+    if (featureOpen(1) && !state.endless && !featureTutSeen("powers")) setTimeout(() => showFeatureTutorial("powers"), 500);
   } else {
     if (before < 25 && after >= 25) Sound.play("chainAdd", 2);
     if (before < 50 && after >= 50) Sound.play("chainAdd", 5);
@@ -5695,7 +5691,7 @@ function renderStreak() {
   document.getElementById("streakCoinCount").textContent = (data.coins || 0).toLocaleString();
   updateGemPill();
   document.getElementById("streakHint").innerHTML =
-    `Current streak: <b>🔥 ${data.streakDay || 0}</b> day${(data.streakDay || 0) === 1 ? "" : "s"}. Visit every day to keep it alive. Tap a glowing reward to claim it.`;
+    `Streak: <b>🔥 ${data.streakDay || 0}</b> day${(data.streakDay || 0) === 1 ? "" : "s"}. Come back daily. Tap a glowing reward to claim it.`;
   const tiles = document.getElementById("streakTiles");
   tiles.innerHTML = "";
   for (const r of STREAK_REWARDS) {
@@ -5948,9 +5944,7 @@ function renderTournament() {
   if (!t) {
     body.innerHTML = `
       <div class="tournamentInfo">
-        Everyone races the SAME level. Whoever clears it in the <b>fewest moves</b> by end of race wins.
-        Retry the featured level as many times as you want — only your best counts.
-        Race lasts 24 hours.
+        Clear today's level in the <b>fewest moves</b>. Retry as often as you like. Ends in 24 hours.
       </div>
       <div style="text-align:center;">
         <button class="nextBtn" id="startTourneyBtn" type="button">START TOURNAMENT</button>
@@ -6059,11 +6053,12 @@ const SEASON_MAX_TIER = 50;
 // Band 3 (T31-40): 8000 each     → +80K = 175K
 // Band 4 (T41-50): 12000 each    → +120K = 295K total
 function seasonXpPerTier(tier) {
-  if (tier <= 10) return 1500;
-  if (tier <= 20) return 3000;
-  if (tier <= 30) return 5000;
-  if (tier <= 40) return 8000;
-  return 12000;
+  // A clear is worth ~250 XP, so early tiers land every 2-3 levels and later ones every 6-12.
+  if (tier <= 10) return 600;
+  if (tier <= 20) return 1000;
+  if (tier <= 30) return 1500;
+  if (tier <= 40) return 2200;
+  return 3000;
 }
 const SEASON_XP_FOR_TIER = (() => {
   const arr = [0]; // tier 0 starts at 0 XP
@@ -6323,11 +6318,11 @@ function renderPrestige() {
   const unlockLine = next ? `<br><span style="color:#E58F7A; font-weight:800; font-size:14px;">Next prestige unlocks: ${next.label}</span>` : "";
   // Surface the SOFT SCORE WALL: scoring starts at ×0.8 and banking ⭐ lifts it past ×1.0.
   const wallLine = eff < 1
-    ? `<br><span style="color:#F2B76B; font-weight:800; font-size:13px;">Scoring starts at ×${BASE_SCORE_FACTOR} — bank ⭐ to push it past ×1.0 and beyond.</span>`
-    : `<br><span style="color:#9BD08A; font-weight:800; font-size:13px;">You've pushed scoring past the ×${BASE_SCORE_FACTOR} base wall — keep banking ⭐ to climb higher.</span>`;
+    ? `<br><span style="color:#F2B76B; font-weight:800; font-size:13px;">Scoring is ×${BASE_SCORE_FACTOR} until you prestige.</span>`
+    : `<br><span style="color:#9BD08A; font-weight:800; font-size:13px;">Keep banking ⭐ to climb higher.</span>`;
   status.innerHTML = `Prestige <b>${data.prestige || 0}</b> · Scoring <b>×${effStr}</b> <span style="color:#AEB6D6; font-weight:700;">(${power}⭐ banked)</span>${wallLine}${unlockLine}<br><br>` +
     (can
-      ? `<span style="color:#F6EAD2; font-size:14px;">Ready! Bank <b>${newStars}⭐</b> → <b>+${Math.round(newStars * PRESTIGE_PER_STAR * 100)}%</b> permanent score, and drop back just 5 levels.</span>`
+      ? `<span style="color:#F6EAD2; font-size:14px;">Ready! Bank <b>${newStars}⭐</b> for <b>+${Math.round(newStars * PRESTIGE_PER_STAR * 100)}%</b> score.</span>`
       : `<span style="color:#AEB6D6; font-size:14px;">Earn <b>${PRESTIGE_MIN_NEW_STARS - newStars}</b> more ⭐ to prestige. (${newStars}/${PRESTIGE_MIN_NEW_STARS} new stars)</span>`);
   const btn = document.getElementById("prestigeBtn");
   btn.disabled = !can;
@@ -7690,7 +7685,7 @@ function processChain(chain) {
   else if (chain.length >= 5 || state.combo >= 2) animalCheer(false);
   // 🌟 PERFECT chain bonus: 7+ fruits in one chain → flash + coin reward (scales with length)
   if (chain.length >= 7) {
-    const bonus = 500 + (chain.length - 7) * 200; // 7=500, 8=700, 9=900...
+    const bonus = Math.min(30, 10 + (chain.length - 7) * 5); // a tip, not a payday: 7=10, 8=15 … capped at 30
     const data = Save.load();
     data.coins = (data.coins || 0) + bonus;
     data.stats.coinsEarned = (data.stats.coinsEarned || 0) + bonus;
@@ -8203,6 +8198,7 @@ function levelFailed(reason) {
   const overlay = document.getElementById("overlay");
   const card = overlay ? overlay.querySelector(".overlayCard") : null;
   if (card) card.classList.add("failed");
+  { const u = document.getElementById("overlayUnlock"); if (u) u.style.display = "none"; }
   document.getElementById("overlayEmoji").textContent = "😵";
   document.getElementById("overlayTitle").textContent = "Level Failed";
   const _missed = levelGoals().filter((g, gi) => goalProgress(gi) < goalTotal(g)).map(goalSummary);
@@ -8362,14 +8358,14 @@ function endEndless() {
   const prevBest = data.bestEndless || 0;
   const isNewBest = final > prevBest;
   if (isNewBest) data.bestEndless = final;
-  // End-of-run coin payout: 1 coin per 60 score, capped at 8000.
-  const earned = Math.min(8000, Math.floor(final / 60));
+  // End-of-run coin payout: 1 coin per 100 score, capped at 2000 (about five late-level clears).
+  const earned = Math.min(2000, Math.floor(final / 100));
   if (earned > 0) {
     data.coins = (data.coins || 0) + earned;
     data.stats.coinsEarned = (data.stats.coinsEarned || 0) + earned;
   }
   // Season XP from endless: 1 XP per 20 score (2.5× former rate)
-  const xp = Math.floor(final / 20);
+  const xp = Math.min(2000, Math.floor(final / 40));
   if (xp > 0) data.seasonXp = (data.seasonXp || 0) + xp;
   Save.save(data);
   // Pet XP from endless: 1 XP per 40 score (2.5× former rate)
@@ -8639,6 +8635,10 @@ function levelComplete() {
     title.textContent = state.eventMode ? "🎪 Event Cleared!" : "Level Cleared!";
     sub.textContent = `Score ${state.score.toLocaleString()} · ${state.moveCount} moves (par ${par}) · +${coinsEarned} 🪙${eventBonus ? "  (incl. 🎪 +" + eventBonus + ")" : ""}`;
   }
+  const unlockEl = document.getElementById("overlayUnlock");
+  const newUnlock = !replay && !state.eventMode && (data.prestige || 0) === 0 ? UNLOCKS[state.level + 1] : null;
+  unlockEl.textContent = newUnlock ? `✨ New: ${newUnlock}` : "";
+  unlockEl.style.display = newUnlock ? "" : "none";
   starsDiv.innerHTML = "";
   for (let i = 0; i < 3; i++) {
     const s = document.createElement("span");
@@ -8719,6 +8719,11 @@ function showLevelSelect() {
   // Gacha is locked until the first prestige (keeps the early game simple; revealed as a reward).
   const gachaBtn = document.getElementById("gachaBtn");
   if (gachaBtn) gachaBtn.style.display = gachaUnlocked() ? "" : "none";
+  const _hasGems = (data.gems || 0) > 0 || (data.prestige || 0) > 0;
+  const _show = { loadoutOpenBtn: gachaUnlocked(), fruitSkillsBtn: _hasGems, skillTreeBtn: featureOpen(4), skipWorldBtn: (data.prestige || 0) > 0 };
+  for (const id in _show) { const el = document.getElementById(id); if (el) el.style.display = _show[id] ? "" : "none"; }
+  const _sub = overlay.querySelector(".hubSubBar"); if (_sub) _sub.style.display = Object.values(_show).some(Boolean) ? "" : "none";
+  const _gp = overlay.querySelector(".gemPill"); if (_gp) _gp.style.display = _hasGems ? "" : "none";
   setTimeout(checkPrestigeApproachTutorial, 400); // explain prestige as the player nears the gate
 
   const launchLevel = (i) => {
@@ -9577,48 +9582,46 @@ function hideLivesModal() {
 // In-game tip banners that walk a first-time player through chain → pop → power.
 // Activated on first START of a level by a player who hasn't seen them.
 const TUTORIAL_TIPS = {
-  1: "👋 Drag across 3+ fruits of the SAME color to merge them",
-  2: "💥 Now TAP the bigger merged fruit to pop it for points",
-  3: "⚡ Keep popping! It builds your HYPE multiplier and charges powers"
+  1: "👋 Drag across 3 or more matching fruit",
+  2: "💥 Now tap the big fruit to pop it",
+  3: "⭐ Nice! Fill the score bar to win"
 };
 
 /* ---------------------- FEATURE-UNLOCK TUTORIALS ---------------------- */
 // A reusable once-per-feature popup so every feature is explained the moment it's unlocked.
 const FEATURE_TUTORIALS = {
-  gacha: {
-    icon: "🎰", title: "Gacha Unlocked!",
-    body: "Spend <b>coins</b> to pull for special <b>support fruit</b> (🍓🍒🥝🥭🥥🫐). Each has a unique power — slow time, board-clearing bombs, score frenzies and more. Pull <b>duplicates</b> to tier them up, then add them to your loadout. Find <b>GACHA</b> on the level-select screen."
-  },
-  prestige: {
-    icon: "✨", title: "Prestige is Close!",
-    body: "Stuck on a tough level? <b>PRESTIGE</b>! Bank your <b>⭐ stars</b> into a permanent <b>score multiplier</b> — the more stars, the bigger the boost. It only sets you back <b>5 levels</b>, so you keep almost everything (coins, upgrades, fruit) and blast right back through the wall, stronger. Each prestige also unlocks something new."
-  },
-  // --- first-encounter mechanic tutorials (fired by checkBoardTutorials when they first appear) ---
-  goals: {
-    icon: "🎯", title: "Level Goals",
-    body: "From here on, levels have <b>goals</b> as well as a score target — shown as chips under the score bar. <b>🍎 12</b> means pop 12 apples' worth (a size-5 apple counts as 5). <b>🎈 size 8+</b> means merge a fruit up to that size, then pop it. <b>🧊</b> means thaw every frozen fruit. Finish the goals <b>and</b> the score to clear the level."
-  },
-  boss: {
-    icon: "👹", title: "Boss Level!",
-    body: "Bosses have a <b>health bar</b> that drops as you score — hit the score target to defeat them. But they <b>attack</b> every few moves (turning fruit to rock, freezing fruit, or shuffling the board), and boss levels are <b>timed</b>. Score fast and don't run out the clock!"
-  },
-  lockedFruit: {
-    icon: "🧊", title: "Frozen Fruit",
-    body: "A fruit with a <b>lock number</b> is frozen — you can't pop it or merge into it yet. <b>Chain across it</b> (include it in a drag) to chip the lock by 1 each time. When the number hits <b>0</b>, it thaws and you can use it."
-  },
-  rockFruit: {
-    icon: "🪨", title: "Rock!",
-    body: "A boss attack turned some fruit to <b>stone</b>. Rocks can't be chained or merged, but they <b>crumble</b> when you <b>pop a merged fruit right next to them</b>. Build a big fruit beside the rocks and pop it to clear them out."
-  },
-  explosive: {
-    icon: "💣", title: "Explosive Fruit!",
-    body: "A pulsing fruit is a <b>bomb</b>. Pop it and it <b>blows up everything nearby</b> in a chain reaction — and explosive fruit set off other explosives. Line them up next to big fruit for a massive score blast."
-  },
-  powerupStar: {
-    icon: "⭐", title: "Power Star!",
-    body: "Tap the <b>star</b> to burst it — it <b>supercharges all the fruit around it</b>, growing them bigger. Use it to set up huge merges and big pops."
-  }
+  gacha: { icon: "🎰", title: "Gacha Unlocked!",
+    body: "Spend <b>coins</b> to pull new <b>support fruit</b>. Each one has its own power. Duplicates make it stronger." },
+  prestige: { icon: "✨", title: "Prestige is Close!",
+    body: "Stuck? <b>Prestige</b> turns your ⭐ into a permanent score boost. You only drop back <b>5 levels</b>." },
+  powers: { icon: "⚡", title: "Fruit Powers",
+    body: "Popping fruit fills the icons above the bowl. <b>Tap a glowing icon</b> to use its power." },
+  boosters: { icon: "💡", title: "Helpers",
+    body: "Stuck? The buttons under the bowl can help. They cost <b>coins</b>." },
+  goals: { icon: "🎯", title: "Level Goals",
+    body: "Some levels have <b>goals</b>, shown under the score bar. Finish the goals <b>and</b> the score to win." },
+  boss: { icon: "👹", title: "Boss Level!",
+    body: "Score points to drain the boss's <b>health</b>. It attacks every few moves, and there is a <b>timer</b>." },
+  lockedFruit: { icon: "🧊", title: "Frozen Fruit",
+    body: "Fruit with a <b>number</b> is frozen. <b>Drag a chain through it</b> to lower the number. At 0 it thaws." },
+  rockFruit: { icon: "🪨", title: "Rock!",
+    body: "Rocks can't be merged. <b>Pop a big fruit next to them</b> to break them." },
+  explosive: { icon: "💣", title: "Bomb Fruit!",
+    body: "A pulsing fruit is a <b>bomb</b>. Pop it to blast everything nearby." },
+  powerupStar: { icon: "⭐", title: "Power Star!",
+    body: "<b>Tap the star</b> to grow the fruit around it." }
 };
+// Features open up as levels are cleared (n = levels cleared). After a prestige everything stays open.
+function featureOpen(n) {
+  const d = Save.load();
+  return (d.unlocked || 0) >= n || (d.prestige || 0) > 0;
+}
+// What clearing your Nth level opens — shown on the win screen so progress always pays out something.
+const UNLOCKS = {
+  1: "Fruit powers", 2: "Upgrades", 3: "Hint and Undo", 4: "Cosmetics and Skill Tree", 5: "Daily goals",
+  6: "Endless mode and Shuffle", 8: "Pets and Power Start", 10: "Season Pass", 12: "Prestige"
+};
+const BOOSTER_UNLOCK = { hint: 3, undo: 3, shuffle: 6, prepower: 8 };
 function featureTutSeen(key) {
   const data = Save.load();
   return !!(data.featureTuts && data.featureTuts[key]);
@@ -9653,6 +9656,7 @@ function checkBoardTutorials() {
   const lv = LEVELS[state.level % LEVELS.length];
   const has = (fn) => state.balls.some(b => !b.popping && !b._merging && fn(b));
   if (lv.boss && !featureTutSeen("boss")) return showFeatureTutorial("boss");
+  if (featureOpen(3) && !featureTutSeen("boosters")) return showFeatureTutorial("boosters");
   if (lv.goals && lv.goals.length && !featureTutSeen("goals")) return showFeatureTutorial("goals");
   if (!featureTutSeen("lockedFruit") && has(b => b.lockCount > 0)) return showFeatureTutorial("lockedFruit");
   if (!featureTutSeen("explosive")  && has(b => b.isExplosive))    return showFeatureTutorial("explosive");
@@ -9699,9 +9703,12 @@ function tutorialOnChain() {
 
 function tutorialOnPop() {
   if (state.tutorial && state.tutorial.step === 2) {
-    state.tutorial.step = 3;
     hideInteractiveTip();
-    setTimeout(() => showInteractiveTip(3), 600);
+    const data = Save.load();
+    data.seenInteractive = true;
+    Save.save(data);
+    state.tutorial = null;
+    setTimeout(() => { showInteractiveTip(3); setTimeout(hideInteractiveTip, 3500); }, 600);
   }
 }
 
@@ -9761,6 +9768,7 @@ function updateBoosterUI() {
       if (lbl) lbl.textContent = "FREE";
       return;
     }
+    btn.style.display = featureOpen(BOOSTER_UNLOCK[name] || 0) || state.endless ? "" : "none";
     const cost = effectiveBoosterCost(name);
     if (name === "undo") {
       btn.disabled = !state.undoSnapshot || state.busy || (data.coins || 0) < cost;
@@ -9927,16 +9935,16 @@ function boosterSkipLevel() {
 // Smoothed to a consistent ~2.15× curve (the old curve decelerated late: ×2.6 early → ×1.9 late).
 // Early tiers raised a touch, late tiers steeper — so no upgrade track is trivially front-loaded.
 const UPGRADE_COSTS = [
-  200,    // T0 → T1
-  450,    // → T2
-  950,    // → T3
-  2000,   // → T4
-  4300,   // → T5
-  9200,   // → T6
-  20000,  // → T7
-  43000,  // → T8
-  92000,  // → T9
-  200000  // → T10
+  100,    // T0 → T1  (about one early level's reward)
+  200,    // → T2
+  350,    // → T3
+  600,    // → T4
+  1000,   // → T5
+  1700,   // → T6
+  2800,   // → T7
+  4500,   // → T8
+  7000,   // → T9
+  11000   // → T10
 ];
 const MAX_UPGRADE_TIER = 10;
 const UPGRADE_TRACKS = [
@@ -10142,6 +10150,7 @@ function checkAndMaybeShowDaily() {
   if (!home || !home.classList.contains("active")) return;
   const info = getDailyClaimInfo();
   if (info.alreadyClaimed) return;
+  if (!featureOpen(1)) return; // a brand-new player goes straight to PLAY
   showDailyBonusModal(info);
 }
 
@@ -10752,15 +10761,15 @@ function applyHomeUnlocks() {
   document.querySelectorAll("#homeOverlay .homeModeBtn[data-unlock]").forEach(btn => {
     const need = parseInt(btn.dataset.unlock, 10) || 0;
     const locked = cleared < need && (data.prestige || 0) === 0;
-    btn.classList.toggle("locked", locked);
-    const lbl = btn.querySelector(".hmLabel");
-    if (lbl) {
-      if (!lbl.dataset.name) lbl.dataset.name = lbl.textContent;
-      lbl.textContent = locked ? `🔒 Lv ${need}` : lbl.dataset.name;
-    }
+    btn.classList.toggle("homeHidden", locked); // not shown at all until it is usable
   });
+  const grid = document.querySelector("#homeOverlay .homeModeBtn[data-unlock]");
+  if (grid && grid.parentElement) grid.parentElement.classList.toggle("homeHidden", !featureOpen(2));
+  for (const [id, n] of [["achievementsHomeBtn", 3], ["profileHomeBtn", 3], ["codexHomeBtn", 3], ["homeStreakCard", 2], ["homeAfkCard", 2]]) {
+    const el = document.getElementById(id); if (el) el.classList.toggle("homeHidden", !featureOpen(n));
+  }
   // Daily goal/challenge cards only once the basics are learned
-  const early = cleared < 3 && (data.prestige || 0) === 0;
+  const early = cleared < 5 && (data.prestige || 0) === 0;
   for (const id of ["homeGoalsCard", "homeDailyCard"]) {
     const el = document.getElementById(id); if (el) el.classList.toggle("homeHidden", early);
   }
