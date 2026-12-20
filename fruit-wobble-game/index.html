@@ -507,8 +507,11 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 0 14px;
-    margin-bottom: -22px;
+    /* overflow-x:auto also clips vertically, so pad (and pull back with negative margins) to leave
+       room for the ×N and tier badges that poke outside the icons */
+    padding: 10px 14px 8px;
+    margin-top: -10px;
+    margin-bottom: -30px;
     position: relative;
     z-index: 4;
   }
@@ -4245,7 +4248,7 @@ const LEVELS = [
   { boss: true, animal: "🦖", name: "T-Rex",  speech: "STOMP STOMP STOMP!",        targetScore: 80000,  parMoves: 22, attackEveryN: 4 },
   { animal: "🐺", name: "Wolf",        speech: "Hunt for big merges — three size-10s!",            targetScore: 84000,  parMoves: 22, goals: [{ kind: "grow", size: 10, n: 3 }] },
   { animal: "🐻", name: "Bear",        speech: "Honey-sweet: bananas and grapes!",        targetScore: 100000,  parMoves: 23, goals: [{ kind: "collect", type: "banana", n: 18 }, { kind: "collect", type: "grape", n: 18 }] },
-  { animal: "🦒", name: "Giraffe",     speech: "Thaw them, then reach for a size 14!",              targetScore: 100000,  parMoves: 25, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 14, n: 1 }] },
+  { animal: "🦒", name: "Giraffe",     speech: "Thaw them, then reach for a size 14!",              targetScore: 100000,  parMoves: 27, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 14, n: 1 }] },
   { animal: "🐧", name: "Penguin",     speech: "Slide into apples and oranges!",            targetScore: 130000, parMoves: 26, goals: [{ kind: "collect", type: "apple", n: 20 }, { kind: "collect", type: "orange", n: 20 }] },
   { boss: true, animal: "🐙", name: "Octopus", speech: "EIGHT-ARMED FURY!",        targetScore: 170000, parMoves: 28, attackEveryN: 4 },
   { animal: "🦘", name: "Kangaroo",    speech: "Hop hop — three size-12 pops!",                  targetScore: 175000, parMoves: 27, goals: [{ kind: "grow", size: 12, n: 3 }] },
@@ -8207,6 +8210,8 @@ function levelFailed(reason) {
   document.getElementById("overlaySub").textContent = `${reason}  ·  ` +
     (_scoreShort ? `${fmtShort(state.score)} / ${fmtShort(lv.targetScore)}` : "score reached") +
     (_missed.length ? `\nStill needed: ${_missed.join(", ")}` : "") +
+    // Short on score and a prestige is ready: point at the permanent score boost.
+    (_scoreShort && !state.eventMode && typeof canPrestigeNow === "function" && featureOpen(12) && canPrestigeNow() ? "\nTip: Prestige boosts your score." : "") +
     (_fails >= SKIP_AFTER_FAILS ? "\nStuck? A free ⏭️ skip is now on the booster bar." : "");
   const _cf = document.getElementById("confetti"); if (_cf) _cf.innerHTML = "";
   document.getElementById("overlayStars").innerHTML = "";
@@ -8613,6 +8618,15 @@ function levelComplete() {
     data.bossesFirstCleared[state.level] = true;
     Save.save(data);
     setTimeout(() => gainGems(gemDrop, `${lv.name} ${firstTime ? "FIRST CLEAR" : "defeated"}`), 600);
+  }
+  // 💎 First 3-star clear of a level (from the first boss on) pays 1 gem — a reward for clean play.
+  if (stars === 3 && !lv.boss && state.level >= 5 && !state.eventMode) {
+    if (!data.threeStarGems) data.threeStarGems = {};
+    if (data.threeStarGems[state.level] !== true) {
+      data.threeStarGems[state.level] = true;
+      Save.save(data);
+      setTimeout(() => gainGems(1, "3-STAR CLEAR"), 600);
+    }
   }
   // Stats via Stats helpers so checkAchievements fires
   Stats.bump("levelsCleared");
