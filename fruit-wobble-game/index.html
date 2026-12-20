@@ -3861,6 +3861,7 @@ const MOVE_LIMIT_MULT = 1.8; // hard chain cap = ceil(parMoves × this). Tighter
                              // Failure still only triggers when you ALSO can't score more (canStillScore).
                              //   Generous starting point (targets were tuned for unlimited moves) — tighten after playtest.
 const BOSS_POWER_BLAST = 0.03; // each non-grape power used on a boss also hits for this share of its health (was 0.15: bosses died in a third of their moves)
+const BOSS_MAX_FROZEN = 6, BOSS_MAX_ROCKS = 6, BOSS_MAX_HAZARDS = 9; // caps on what boss attacks may leave in the bowl at once
 const BOSS_TIME_BASE  = 75;  // boss-level countdown = BOSS_TIME_BASE + level×3 seconds (scales so the
                              //   high-target late bosses aren't impossible); 0 base = untimed bosses
 
@@ -4235,10 +4236,10 @@ const LEVELS = [
   { animal: "🐰", name: "Rabbit",      speech: "Merge big, then pop!",          targetScore: 1000,  parMoves: 8 },
   { animal: "🐱", name: "Cat",         speech: "Pop 8 apples — they're double!", targetScore: 1800,  parMoves: 9,  multipliers: { apple: 2 }, goals: [{ kind: "collect", type: "apple", n: 8 }] },
   { animal: "🦊", name: "Fox",         speech: "Merge a size-6 fruit, then pop it!",               targetScore: 3000,  parMoves: 9,  allowedTypes: ["apple", "banana", "grape"], goals: [{ kind: "grow", size: 6, n: 1 }] },
-  { animal: "🐶", name: "Dog",         speech: "Drag through frozen fruit to thaw it!", targetScore: 5000,  parMoves: 12, lockedSpawns: 2, goals: [{ kind: "thaw" }] },
-  { boss: true, animal: "👹", name: "Grumpy Ogre",  speech: "I'LL CRUSH YOU!",     targetScore: 7500,  parMoves: 12, attackEveryN: 5 },
-  { animal: "🐼", name: "Panda",       speech: "Thaw all three, then pop a big one!",   targetScore: 12000,  parMoves: 16, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 7, n: 1 }] },
-  { animal: "🦁", name: "Lion",        speech: "Oranges are TRIPLE — I want 14!",      targetScore: 20000, parMoves: 14, multipliers: { orange: 3 }, goals: [{ kind: "collect", type: "orange", n: 14 }] },
+  { animal: "🐶", name: "Dog",         speech: "Drag through frozen fruit to thaw it!", targetScore: 4000,  parMoves: 12, lockedSpawns: 2, goals: [{ kind: "thaw" }] },
+  { boss: true, animal: "👹", name: "Grumpy Ogre",  speech: "I'LL CRUSH YOU!",     targetScore: 5500,  parMoves: 12, attackEveryN: 5 },
+  { animal: "🐼", name: "Panda",       speech: "Thaw all three, then pop a big one!",   targetScore: 9000,  parMoves: 16, lockedSpawns: 3, goals: [{ kind: "thaw" }, { kind: "grow", size: 7, n: 1 }] },
+  { animal: "🦁", name: "Lion",        speech: "Oranges are TRIPLE — I want 14!",      targetScore: 16000, parMoves: 14, multipliers: { orange: 3 }, goals: [{ kind: "collect", type: "orange", n: 14 }] },
   { animal: "🐸", name: "Frog",        speech: "No apples — grow two size-10 fruit!",       targetScore: 30000, parMoves: 15, allowedTypes: ["banana", "grape", "orange"], goals: [{ kind: "grow", size: 10, n: 2 }] },
   { boss: true, animal: "🧙‍♂️", name: "Dark Wizard", speech: "YOU SHALL NOT PASS!", targetScore: 32000, parMoves: 16, attackEveryN: 4 },
   { animal: "🦉", name: "Owl",         speech: "Grapes ×3 — and thaw the frozen three!",   targetScore: 40000, parMoves: 17, multipliers: { grape: 3 }, lockedSpawns: 3, goals: [{ kind: "collect", type: "grape", n: 14 }, { kind: "thaw" }] },
@@ -4572,6 +4573,7 @@ function startLevel(i, fromPlayer = false) {
   state.goalDone = [];
   state.thawTotal = 0;
   state._scoreDoneNoted = false;
+  state._lastChanceNoted = false;
   // Fail conditions: a hard chain cap (all levels) + a countdown (boss/timed levels). Endless never
   // fails this way. Reset the per-level win/lose flags so a fresh attempt isn't instantly resolved.
   state._completed = false;
@@ -7619,7 +7621,7 @@ function onUp(ev) {
 
   if (isTap) {
     const b = chain[0];
-    if (b && b.size > 1) {
+    if (b && (b.size > 1 || b.isExplosive)) { // a size-1 starting bomb is tappable too
       tapPopMerged(b);
     }
     return;
@@ -8178,7 +8180,17 @@ function canStillScore() {
     if (b.isPowerup) return true;
     if ((b.size || 1) > 1 || b.isExplosive || b.dropsPowerup) return true;
   }
-  for (const t in state.powers) if ((state.powers[t] || 0) >= 100) return true;
+  // A charged power only counts if using it can still add score with no chains left: any power on
+  // a boss (it blasts the boss), otherwise not the ones that just rearrange or need a missing target.
+  const lv = LEVELS[state.level % LEVELS.length];
+  for (const t in state.powers) {
+    if ((state.powers[t] || 0) < 100) continue;
+    if (!document.querySelector(`.powerIcon[data-type="${t}"]`)) continue; // not in this level's row
+    if (t === "apple") { if (lv && lv.boss && state.balls.some(b => b.type === "apple" && !b.popping)) return true; continue; }
+    if (lv && lv.boss) return true;
+    if (t === "banana" || t === "kiwi" || t === "cherry") continue;
+    return true;
+  }
   return false;
 }
 
@@ -8256,6 +8268,12 @@ function afterMove() {
     levelFailed("Out of moves!");
     return;
   }
+  // Out of moves but something can still score: say so once, so nobody sits waiting.
+  if (state.moveLimit && state.moveCount >= state.moveLimit && !state._lastChanceNoted) {
+    state._lastChanceNoted = true;
+    const _pw = Object.keys(state.powers).some(t => (state.powers[t] || 0) >= 100);
+    showBanner(_pw ? "No moves left — use a power!" : "No moves left — pop what you have!");
+  }
   if (lv.boss) {
     // check for boss attack
     if (state.moveCount > 0 && state.moveCount % lv.attackEveryN === 0) {
@@ -8284,8 +8302,18 @@ function scheduleDeadlockCheck() {
     if (state.moveLimit && state.moveCount >= state.moveLimit) return;
     if (findHintTrio() || canStillScore()) return;
     for (let k = 0; k < 12 && !findHintTrio(); k++) attackShuffle();
+    // Still nothing (ice and rock everywhere): melt the ice and crumble the rocks, then regroup.
+    let _freed = false;
+    if (!findHintTrio()) {
+      for (const b of state.balls) {
+        if (b.lockCount > 0) { b.lockCount = 0; _freed = true; }
+        if (b.blocked && FRUIT_BY_TYPE[b.type]) { b.blocked = false; b.emoji = FRUIT_BY_TYPE[b.type].emoji; _freed = true; }
+      }
+      for (let k = 0; k < 12 && !findHintTrio(); k++) attackShuffle();
+      updateGoalChips();
+    }
     for (const b of state.balls) b.mergeFlashUntil = performance.now() + 500;
-    showBanner("No chains — reshuffled!");
+    showBanner(_freed ? "Board stuck — cleared the ice!" : "No chains — reshuffled!");
     Sound.play("plop");
   }, 1600);
 }
@@ -8494,7 +8522,13 @@ function runBossAttack(lv) {
   setTimeout(() => {
     // pick attack
     const attacks = state.level >= 9 ? ["block", "shuffle", "freeze"] : ["block", "shuffle"];
-    const pick = attacks[Math.floor(Math.random() * attacks.length)];
+    let pick = attacks[Math.floor(Math.random() * attacks.length)];
+    // Long fights used to bury the bowl in ice and rock until no chain was possible. Keep most of
+    // the board playable: with enough hazards already out, the boss just shuffles instead.
+    const _live = state.balls.filter(b => !b.popping && !b._merging && !b.isPowerup);
+    const _frozen = _live.filter(b => b.lockCount > 0).length, _rocks = _live.filter(b => b.blocked).length;
+    if (pick === "freeze" && (_frozen >= BOSS_MAX_FROZEN || _frozen + _rocks >= BOSS_MAX_HAZARDS)) pick = "shuffle";
+    if (pick === "block" && (_rocks >= BOSS_MAX_ROCKS || _frozen + _rocks >= BOSS_MAX_HAZARDS)) pick = "shuffle";
     if (pick === "block") attackBlock();
     else if (pick === "freeze") attackFreeze();
     else attackShuffle();
