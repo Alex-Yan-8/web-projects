@@ -3379,9 +3379,9 @@
   .standBulb { animation: standGlow 2.4s ease-in-out infinite; }
   .standBulb:nth-of-type(2n) { animation-delay: -1.2s; }
   @keyframes standGlow { 0%,100% { opacity: 0.78; } 50% { opacity: 1; } }
-  .standRankUp { position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; animation: standRank 2.6s ease-out forwards; z-index: 3; }
+  .standRankUp { padding: 10px 22px; border-radius: 18px; background: rgba(16,20,46,0.82); box-shadow: 0 0 0 2px rgba(255,217,138,0.7), 0 10px 24px rgba(0,0,0,0.5); white-space: nowrap; position: absolute; left: 50%; top: 58%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; animation: standRank 2.6s ease-out forwards; z-index: 3; }
   .standRankUp b { display: block; font-size: clamp(20px, 6vw, 28px); color: #FFD98A; text-shadow: 0 3px 0 #8a531c, 0 0 18px rgba(0,0,0,0.7); letter-spacing: 1px; }
-  .standRankUp span { font-weight: 800; font-size: 13px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.8); letter-spacing: 2px; }
+  .standRankUp span { display: block; font-weight: 800; font-size: 13px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.8); letter-spacing: 2px; }
   @keyframes standRank { 0% { opacity: 0; transform: translate(-50%,-50%) scale(0.4); } 12% { opacity: 1; transform: translate(-50%,-50%) scale(1.12); }
     20% { transform: translate(-50%,-50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-70%) scale(1); } }
 
@@ -8518,6 +8518,8 @@ function endEndless() {
   // Show overlay (clear any star icons left over from a prior Level-Cleared overlay)
   const overlay = document.getElementById("overlay");
   const _os = document.getElementById("overlayStars"); if (_os) _os.innerHTML = "";
+  { const u = document.getElementById("overlayUnlock"); if (u) u.style.display = "none"; }
+  standResultLine(standBankHaul(1));
   document.getElementById("overlayEmoji").textContent = isNewBest ? "🏆" : "♾️";
   document.getElementById("overlayTitle").textContent = isNewBest ? "NEW BEST!" : "Endless Over";
   document.getElementById("overlaySub").textContent = `Score: ${final.toLocaleString()}  ·  Best: ${(data.bestEndless || 0).toLocaleString()}${earned > 0 ? "  ·  +" + earned + " 🪙" : ""}${xp > 0 ? "  ·  +" + xp + " 🏵️ XP" : ""}`;
@@ -10323,7 +10325,7 @@ function standNoteHaul(type, size) {
 }
 function standBankHaul(mult = 1) {
   const haul = state.standHaul; state.standHaul = null;
-  if (!haul) return 0;
+  if (!haul || !Object.keys(haul).length) return -1;
   standSettle();
   const data = Save.load(), s = standOf(data), cap = standCap(s);
   let added = 0;
@@ -10352,6 +10354,7 @@ function standCollect(fromEl) {
   s.till -= amt;
   data.coins = (data.coins || 0) + amt;
   Save.save(data);
+  Stats.bump("coinsEarned", amt);
   Sound.play("rainbow");
   if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
   updateCoinPill();
@@ -10593,14 +10596,15 @@ function standCheckRank() {
   if (target <= s.rank) return;
   s.rank++;
   const rk = STAND_RANKS[s.rank];
+  if (rk.gems) data.gems = (data.gems || 0) + rk.gems;
   Save.save(data);
+  updateGemPill();
   standRenderScene(true);
   const scene = document.getElementById("standScene");
   const b = document.createElement("div");
-  b.className = "standRankUp"; b.innerHTML = `<span>STAND UPGRADED</span><b>${rk.name}</b>`;
+  b.className = "standRankUp"; b.innerHTML = `<span>STAND UPGRADED</span><b>${rk.name}</b>${rk.gems ? `<span>+${rk.gems} 💎</span>` : ""}`;
   scene.appendChild(b); setTimeout(() => b.remove(), 2700);
   Sound.play("win");
-  if (rk.gems) setTimeout(() => gainGems(rk.gems, rk.name.toUpperCase()), 700);
   standRenderNumbers();
 }
 function standSpawnGuy(opts = {}) {
@@ -10703,7 +10707,7 @@ function renderHomeAfkCard() {
   standSettle();
   const data = Save.load(), s = standOf(data);
   const till = Math.floor(s.till), total = Math.floor(standStockTotal(s));
-  const sub = total >= 1 ? `${total.toLocaleString()} fruit in stock · ${STAND_RANKS[s.rank].name}` : "Out of fruit — play to restock";
+  const sub = total >= 1 ? `${total.toLocaleString()} fruit in stock` : "Out of fruit — play to restock";
   card.innerHTML = `<div class="hsAwning"></div><div class="hsBody"><div class="standIcon">🧺</div>
     <div class="hsInfo"><div class="hsTitle">FRUIT STAND</div><div class="hsAmt">${till > 0 ? "+" + till.toLocaleString() + " 🪙" : "Open"}</div>
     <div class="hsSub${total >= 1 ? "" : " warn"}">${sub}</div></div>
