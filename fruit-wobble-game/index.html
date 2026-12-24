@@ -3552,6 +3552,27 @@
   .lvNode.boss { background: linear-gradient(180deg, #F0567C 0%, #D2356A 100%); }
   .lvNode.boss .nodeStars { color: rgba(255,255,255,0.7); } .lvNode.boss .nodeStars .filled { color: #FFE98A; }
   .settingsActionBtn.dangerBtn { background: linear-gradient(180deg, #F0603A 0%, #D2401F 100%); border: 2.5px solid #A82E12; box-shadow: 0 4px 0 #A82E12; }
+
+  /* ---------- Play scene: a glass bowl on a little stand ---------- */
+  #jar-wrap { z-index: 1; background: radial-gradient(circle at 50% 38%, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.36) 62%, rgba(214,236,255,0.62) 100%); }
+  #jar-wrap::before { display: block; content: ""; position: absolute; inset: 0; top: auto; height: 46%; left: 0; right: 0; border-radius: 0; z-index: 1; pointer-events: none; box-shadow: none;
+    background: radial-gradient(ellipse 62% 100% at 50% 118%, rgba(120,184,240,0.42) 0%, rgba(120,184,240,0.16) 55%, rgba(120,184,240,0) 78%); }
+  #jar-wrap::after { display: block; content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: 3; pointer-events: none; box-shadow: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath d='M27 70 A80 80 0 0 1 52 37' stroke-width='5' opacity='.7'/%3E%3Cpath d='M19.5 90 A82 82 0 0 1 21 83' stroke-width='5' opacity='.7'/%3E%3Cpath d='M172 132 A80 80 0 0 1 150 164' stroke-width='4' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  #basketArea { --jw: min(88vw, 520px); }
+  #blanketShadow { display: block !important; filter: none; position: absolute; z-index: 0; left: 50%; bottom: -5.5%; width: 40%; height: 14%; transform: translateX(-50%);
+    -webkit-mask: radial-gradient(circle at 50% calc(var(--jw) * -0.415), transparent calc(var(--jw) * 0.5 + 7px), #000 calc(var(--jw) * 0.5 + 8px));
+            mask: radial-gradient(circle at 50% calc(var(--jw) * -0.415), transparent calc(var(--jw) * 0.5 + 7px), #000 calc(var(--jw) * 0.5 + 8px));
+    border: 3px solid var(--sc-line); border-radius: 10px 10px 20px 20px;
+    background: linear-gradient(180deg, #FFFFFF 0 62%, #FF9CC2 62% 78%, #FFFFFF 78% 100%);
+    box-shadow: 0 6px 0 rgba(74,128,190,0.35); }
+  /* Objective card wears the stand's awning */
+  #objectivePanel { position: relative; padding-top: 22px; overflow: visible; }
+  #objectivePanel::before { content: ""; position: absolute; left: -3px; right: -3px; top: -3px; height: 20px; pointer-events: none;
+    border-radius: 24px 24px 0 0; border: 3px solid var(--sc-line); border-bottom: 0;
+    background: repeating-linear-gradient(90deg, #FF7FB0 0 22px, #FFFFFF 22px 44px);
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% 12px no-repeat, radial-gradient(circle at 11px 0, #000 10.5px, transparent 11px) 0 12px / 22px 11px repeat-x;
+            mask: linear-gradient(#000 0 0) top / 100% 12px no-repeat, radial-gradient(circle at 11px 0, #000 10.5px, transparent 11px) 0 12px / 22px 11px repeat-x; }
 </style>
 </head>
 <body>
@@ -4114,10 +4135,10 @@ const POP_GRACE        = 15;   // frames of "no settle-damping" granted to every
                                //   merge/refill, so surrounding fruit fall fast to fill the gap
 
 const FRUITS = [
-  { type: "apple",  emoji: "🍎", color: "#E8887A", hi: "#F6C4BB", material: "glossy",  powerName: "Trade",        desc: "Turn every apple into a fruit you pick" },
-  { type: "banana", emoji: "🍌", color: "#F3D27E", hi: "#FAEBC2", material: "matte",   powerName: "Shuffle",      desc: "Sort small fruit into matching groups" },
-  { type: "grape",  emoji: "🍇", color: "#B69BE0", hi: "#DCCFF1", material: "pearl",   powerName: "Cluster Bomb", desc: "Turn up to 3 grapes into bombs" },
-  { type: "orange", emoji: "🍊", color: "#F2A968", hi: "#F9D6B5", material: "dimpled", powerName: "Sunshine",     desc: "Drop a star that grows nearby fruit" },
+  { type: "apple",  emoji: "🍎", color: "#FF5F6E", hi: "#FFB3BC", material: "glossy",  powerName: "Trade",        desc: "Turn every apple into a fruit you pick" },
+  { type: "banana", emoji: "🍌", color: "#FFD93D", hi: "#FFF0A8", material: "matte",   powerName: "Shuffle",      desc: "Sort small fruit into matching groups" },
+  { type: "grape",  emoji: "🍇", color: "#AC80F2", hi: "#D9C6FB", material: "pearl",   powerName: "Cluster Bomb", desc: "Turn up to 3 grapes into bombs" },
+  { type: "orange", emoji: "🍊", color: "#FFAA3D", hi: "#FFD9A6", material: "dimpled", powerName: "Sunshine",     desc: "Drop a star that grows nearby fruit" },
 ];
 
 // Support fruits — pulled from the gacha but never spawn in puzzle play.
@@ -6886,13 +6907,22 @@ function spawnPopParticles(x, y, baseColor, count = 8) {
       size: 3 + Math.random() * 4
     });
   }
+  // sparkles drift outward and twinkle; one ring sells the pop
+  const stars = Math.max(2, Math.round(count / 3));
+  for (let i = 0; i < stars; i++) {
+    const angle = Math.random() * Math.PI * 2, speed = 50 + Math.random() * 90;
+    _particles.push({ kind: "star", x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 30, color: i % 2 ? "#FFFFFF" : "#FFE27A",
+      life: 0, maxLife: 0.45 + Math.random() * 0.3, size: 4 + Math.random() * 4, rot: Math.random() * 3 });
+  }
+  _particles.push({ kind: "ring", x, y, vx: 0, vy: 0, color: baseColor, life: 0, maxLife: 0.32, size: 10 + count * 2.2 });
 }
 function tickParticles(dt) {
   for (let i = _particles.length - 1; i >= 0; i--) {
     const p = _particles[i];
     p.life += dt;
     if (p.life >= p.maxLife) { _particles.splice(i, 1); continue; }
-    p.vy += 800 * dt;     // gravity
+    if (p.kind === "ring") continue;
+    p.vy += (p.kind === "star" ? 120 : 800) * dt;     // gravity
     p.vx *= Math.pow(0.5, dt);  // air drag
     p.x += p.vx * dt;
     p.y += p.vy * dt;
@@ -6903,10 +6933,26 @@ function drawParticles() {
     const t = p.life / p.maxLife;
     ctx2d.save();
     ctx2d.globalAlpha = Math.max(0, 1 - t);
-    ctx2d.fillStyle = p.color;
-    ctx2d.beginPath();
-    ctx2d.arc(p.x, p.y, p.size * (1 - t * 0.4), 0, Math.PI * 2);
-    ctx2d.fill();
+    if (p.kind === "ring") {
+      const e = 1 - Math.pow(1 - t, 3);
+      ctx2d.strokeStyle = "#FFFFFF"; ctx2d.lineWidth = 5 * (1 - t) + 1;
+      ctx2d.beginPath(); ctx2d.arc(p.x, p.y, p.size * (0.5 + e * 1.3), 0, Math.PI * 2); ctx2d.stroke();
+      ctx2d.strokeStyle = p.color; ctx2d.lineWidth = 2 * (1 - t) + 0.5;
+      ctx2d.beginPath(); ctx2d.arc(p.x, p.y, p.size * (0.5 + e * 1.3) + 4, 0, Math.PI * 2); ctx2d.stroke();
+    } else if (p.kind === "star") {
+      const r = p.size * (t < 0.3 ? t / 0.3 : 1 - (t - 0.3) * 0.6);
+      ctx2d.translate(p.x, p.y); ctx2d.rotate(p.rot + t * 2);
+      ctx2d.fillStyle = p.color;
+      ctx2d.beginPath();
+      ctx2d.moveTo(0, -r); ctx2d.quadraticCurveTo(0, 0, r, 0); ctx2d.quadraticCurveTo(0, 0, 0, r);
+      ctx2d.quadraticCurveTo(0, 0, -r, 0); ctx2d.quadraticCurveTo(0, 0, 0, -r); ctx2d.fill();
+    } else {
+      const r = p.size * (1 - t * 0.4);
+      ctx2d.fillStyle = p.color;
+      ctx2d.beginPath(); ctx2d.arc(p.x, p.y, r, 0, Math.PI * 2); ctx2d.fill();
+      ctx2d.fillStyle = "rgba(255,255,255,0.7)";
+      ctx2d.beginPath(); ctx2d.arc(p.x - r * 0.3, p.y - r * 0.3, r * 0.35, 0, Math.PI * 2); ctx2d.fill();
+    }
     ctx2d.restore();
   }
 }
@@ -7189,13 +7235,17 @@ function drawBalls() {
       if (state.pointer.active) ctx2d.lineTo(state.pointer.x, state.pointer.y);
     };
     // Outer stroke in the fruit's colour, bright core on top — brighter once the chain is valid (3+).
-    ctx2d.globalAlpha = state.chain.length >= 3 ? 0.9 : 0.6;
-    ctx2d.strokeStyle = first.color || "#ffd700";
-    ctx2d.lineWidth = R * 0.5;
+    // A white ribbon edged in the fruit's colour; dashed until the chain is long enough to merge.
+    const _ok = state.chain.length >= 3;
+    ctx2d.globalAlpha = _ok ? 1 : 0.75;
+    ctx2d.strokeStyle = first.color || "#FFC53D";
+    ctx2d.lineWidth = R * 0.62;
     _trace(); ctx2d.stroke();
-    ctx2d.strokeStyle = "rgba(255,255,255,0.85)";
-    ctx2d.lineWidth = R * 0.16;
+    ctx2d.strokeStyle = "#FFFFFF";
+    ctx2d.lineWidth = R * 0.36;
+    if (!_ok) { ctx2d.setLineDash([R * 0.5, R * 0.45]); ctx2d.lineDashOffset = -performance.now() / 30; }
     _trace(); ctx2d.stroke();
+    ctx2d.setLineDash([]);
     ctx2d.restore();
   }
 
@@ -7279,27 +7329,31 @@ function drawChainPreview() {
   const key = chain.length + ":" + total + ":" + last.type + ":" + valid + ":" + Math.round((state.hype || 0) * 20);
   if (_previewCache.key !== key) {
     let text;
-    if (!valid) text = chain.length < 3 ? `${chain.length} / 3` : "🧊 can't end on ice";
-    else text = `${last.emoji} ${Math.round(total)}  →  +${fmtShort(estimatePopScore(total, last.type))}`;
+    if (!valid) text = chain.length < 3 ? `${chain.length} / 3` : "can't end on ice";
+    else text = `${Math.round(total)}  →  +${fmtShort(estimatePopScore(total, last.type))}`;
     _previewCache = { key, text };
   }
   const text = _previewCache.text;
   ctx2d.save();
   const fs = Math.max(13, R * 0.62);
-  ctx2d.font = `900 ${Math.floor(fs)}px "Baloo 2", "Nunito", sans-serif`;
-  const tw = ctx2d.measureText(text).width, padX = fs * 0.7, h = fs * 1.7, w = tw + padX * 2;
+  ctx2d.font = `700 ${Math.floor(fs)}px "Fredoka", "Baloo 2", "Nunito", sans-serif`;
+  const icon = valid ? fs * 1.25 : 0;
+  const tw = ctx2d.measureText(text).width, padX = fs * 0.75, h = fs * 1.8, w = tw + icon + padX * 2;
   const rrL = R * effectiveScale(last);
-  let x = last.x, y = last.y - rrL - h * 0.9;
-  if (y < h * 0.6) y = last.y + rrL + h * 0.9;       // flip below near the top edge
-  x = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x));
-  ctx2d.fillStyle = valid ? "rgba(34,40,70,0.92)" : "rgba(90,96,120,0.85)";
-  ctx2d.beginPath();
-  if (ctx2d.roundRect) ctx2d.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else ctx2d.rect(x - w / 2, y - h / 2, w, h);
-  ctx2d.fill();
-  if (valid) { ctx2d.lineWidth = 2; ctx2d.strokeStyle = "rgba(255,224,102,0.95)"; ctx2d.stroke(); }
-  ctx2d.fillStyle = valid ? "#fff" : "#e6e9f5";
-  ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle";
-  ctx2d.fillText(text, x, y + 1);
+  let x = last.x, y = last.y - rrL - h * 0.95;
+  if (y < h * 0.7) y = last.y + rrL + h * 0.95;       // flip below near the top edge
+  x = Math.max(w / 2 + 3, Math.min(W - w / 2 - 3, x));
+  const pill = dy => { ctx2d.beginPath(); if (ctx2d.roundRect) ctx2d.roundRect(x - w / 2, y - h / 2 + dy, w, h, h / 2); else ctx2d.rect(x - w / 2, y - h / 2 + dy, w, h); };
+  // solid drop, then the pill: pink when the chain will merge, white while it is too short
+  ctx2d.fillStyle = valid ? "#B92C68" : "#6FA8E0"; pill(3); ctx2d.fill();
+  if (valid) { const g = ctx2d.createLinearGradient(0, y - h / 2, 0, y + h / 2); g.addColorStop(0, "#F56AA4"); g.addColorStop(1, "#DE3277"); ctx2d.fillStyle = g; }
+  else ctx2d.fillStyle = "#FFFFFF";
+  pill(0); ctx2d.fill();
+  ctx2d.lineWidth = 2.5; ctx2d.strokeStyle = valid ? "#B92C68" : "#6FA8E0"; ctx2d.stroke();
+  if (valid) { ctx2d.save(); ctx2d.translate(x - w / 2 + padX + icon * 0.4, y); FRUIT_ART.draw(ctx2d, last.type, icon * 0.46, { mode: "happy" }); ctx2d.restore(); }
+  ctx2d.fillStyle = valid ? "#FFFFFF" : "#35507A";
+  ctx2d.textAlign = "left"; ctx2d.textBaseline = "middle";
+  ctx2d.fillText(text, x - w / 2 + padX + icon, y + 1);
   ctx2d.restore();
 }
 
@@ -7332,80 +7386,171 @@ function drawHint(trio, now) {
 }
 
 
-/* ---------------------- DRAWN FRUIT (Lantern Dusk) ----------------------
-   Small, realistic fruit with faces, pre-rendered once to sprites and stamped inside each bubble.
+/* ---------------------- DRAWN FRUIT ----------------------
+   Chunky outlined cartoon fruit: the fruit itself is the ball (no bubble around it).
    Art is authored in a ±16 unit box (fruit spans roughly ±13). */
 const FRUIT_ART = (() => {
-  const U = 16, PX = 6; // sprite = 192px square
-  const sprites = {};
-  function face(c, ey, sy, sp, col) {
-    c.fillStyle = col; c.strokeStyle = col; c.lineCap = "round";
-    c.beginPath(); c.arc(-sp, ey, 1.25, 0, 6.2832); c.arc(sp, ey, 1.25, 0, 6.2832); c.fill();
-    c.lineWidth = 1.1; c.beginPath(); c.moveTo(-2.2, sy); c.quadraticCurveTo(0, sy + 2.3, 2.2, sy); c.stroke();
+  // Each fruit is drawn in a 36-unit square (body radius ~14) and pre-rendered once; faces are
+  // drawn live on top so fruit can blink, look at your finger and react to being chained.
+  const U = 18, PX = 8, TAU = 6.2832;
+  const bodies = {}, baked = {};
+  const P = d => new Path2D(d);
+  const circ = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, TAU); return p; };
+  const ell = (c, x, y, rx, ry, rot) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); c.fill(); };
+  // Flat fill + one soft shade crescent + glossy highlight + coloured outline.
+  function shaded(c, path, base, shade, line, o) {
+    o = o || {};
+    c.fillStyle = base; c.fill(path);
+    c.save(); c.clip(path);
+    if (shade) { c.fillStyle = shade; const s = new Path2D(); s.rect(-20, -20, 40, 40); s.arc(o.lx == null ? -3.5 : o.lx, o.ly == null ? -4.5 : o.ly, o.lr || 15.2, 0, TAU); c.fill(s, "evenodd"); }
+    if (o.inner) o.inner(c);
+    if (!o.noShine) { c.fillStyle = "rgba(255,255,255,0.6)"; ell(c, o.hx == null ? -6.4 : o.hx, o.hy == null ? -7.2 : o.hy, 3.5 * (o.hs || 1), 2 * (o.hs || 1), -0.62); ell(c, (o.hx == null ? -6.4 : o.hx) - 3.1, (o.hy == null ? -7.2 : o.hy) + 4.4, 0.95, 0.95); }
+    c.restore();
+    c.strokeStyle = line; c.lineWidth = o.lw || 1.5; c.lineJoin = "round"; c.lineCap = "round"; c.stroke(path);
   }
-  function radial(c, r, a, b) { const g = c.createRadialGradient(-r * 0.3, -r * 0.4, r * 0.1, 0, 0, r * 1.15); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
-  function shine(c, x, y, rx, ry, rot) { c.fillStyle = "rgba(255,255,255,0.35)"; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 6.2832); c.fill(); }
-  function leaf(c, d) { c.fillStyle = "#5FA545"; c.fill(new Path2D(d)); }
-  const draw = {
-    apple(c) {
-      c.fillStyle = radial(c, 13, "#F4695A", "#C42B2B");
-      c.fill(new Path2D("M0,-7 C-4,-11 -13,-9 -13,0 C-13,8 -7,13 -3,13 C-1.5,13 -1,12.3 0,12.3 C1,12.3 1.5,13 3,13 C7,13 13,8 13,0 C13,-9 4,-11 0,-7 Z"));
-      shine(c, -7, -3, 2.2, 3.8, 0.44);
-      c.strokeStyle = "#6B4226"; c.lineWidth = 1.6; c.lineCap = "round"; c.stroke(new Path2D("M0,-7 C0,-10 1,-12 2.5,-13.5"));
-      leaf(c, "M2,-11 C5,-15 10,-14.5 11,-12.5 C8,-9.5 4,-9.5 2,-11 Z");
-      face(c, 2, 5.5, 4, "#3A2418");
-    },
-    orange(c) {
-      c.save(); c.translate(0, 1); c.fillStyle = radial(c, 12, "#FFB54A", "#EE8418"); c.beginPath(); c.arc(0, 0, 12, 0, 6.2832); c.fill(); c.restore();
-      shine(c, -5.5, -4, 2.4, 3.6, 0.52);
-      c.fillStyle = "rgba(217,115,13,0.6)";
-      for (const [x, y] of [[6, -3], [8, 3], [-8, 5], [-3, 10], [5, 9]]) { c.beginPath(); c.arc(x, y, 0.6, 0, 6.2832); c.fill(); }
-      leaf(c, "M0.5,-10.5 C3,-15.5 9,-15 10.5,-13 C8,-10 4,-9.5 0.5,-10.5 Z");
-      c.fillStyle = "#4E8A3A"; c.beginPath(); c.arc(0, -10.6, 1.7, 0, 6.2832); c.fill();
-      face(c, 2.5, 6, 4, "#3A2418");
-    },
-    banana(c) {
-      const g = c.createLinearGradient(-12, -10, 12, 12); g.addColorStop(0, "#FFE56B"); g.addColorStop(1, "#F5C22E");
-      c.fillStyle = g;
-      c.fill(new Path2D("M-11.5,-8 C-12.5,6 0,15 13,7.5 C14,6.8 13.8,4.6 12.4,4.4 C5,6 -3,1 -5,-8.6 C-5.4,-10.6 -7.2,-11.4 -9,-11 C-10.8,-10.6 -11.5,-9.6 -11.5,-8 Z"));
-      c.strokeStyle = "rgba(224,172,30,0.8)"; c.lineWidth = 0.9; c.lineCap = "round"; c.stroke(new Path2D("M-9.4,-6 C-9,4 0,10.5 11.5,6.4"));
-      c.fillStyle = "#6B4226";
-      c.fill(new Path2D("M-11.3,-9 C-11.2,-11 -9.5,-12.6 -7.4,-12.4 C-6,-12.2 -5.4,-11 -5.3,-9.8 C-7,-11 -9.6,-10.8 -11.3,-9 Z"));
-      c.beginPath(); c.arc(13, 6, 1.2, 0, 6.2832); c.fill();
-      c.save(); c.translate(-2.6, 4.2); c.rotate(0.733);
-      c.fillStyle = "#3A2418"; c.strokeStyle = "#3A2418";
-      c.beginPath(); c.arc(-2.6, -0.8, 1.1, 0, 6.2832); c.arc(2.6, -0.8, 1.1, 0, 6.2832); c.fill();
-      c.lineWidth = 1; c.beginPath(); c.moveTo(-1.5, 0.9); c.quadraticCurveTo(0, 2.5, 1.5, 0.9); c.stroke();
-      c.restore();
-    },
-    grape(c) {
-      c.strokeStyle = "#6B4226"; c.lineWidth = 1.5; c.lineCap = "round"; c.beginPath(); c.moveTo(0, -7); c.lineTo(0.6, -13); c.stroke();
-      leaf(c, "M1,-11.5 C4,-15.5 9.5,-15 10.5,-13 C8,-10 4,-10 1,-11.5 Z");
-      for (const [x, y] of [[-7.4, -3.6], [0, -4.6], [7.4, -3.6], [-3.8, 2.6], [3.8, 2.6], [0, 8.6]]) {
-        c.save(); c.translate(x, y); c.fillStyle = radial(c, 4.7, "#A46BDB", "#6A2F9E"); c.beginPath(); c.arc(0, 0, 4.7, 0, 6.2832); c.fill();
-        c.fillStyle = "rgba(255,255,255,0.4)"; c.beginPath(); c.arc(-1.5, -1.6, 1.1, 0, 6.2832); c.fill(); c.restore();
+  function leaf(c, d, vein) {
+    const p = P(d); c.fillStyle = "#6FD066"; c.fill(p); c.strokeStyle = "#35944A"; c.lineWidth = 1.2; c.lineJoin = "round"; c.stroke(p);
+    if (vein) { c.lineWidth = 0.7; c.stroke(P(vein)); }
+  }
+  function stem(c, d, w) { c.lineCap = "round"; c.strokeStyle = "#6B4226"; c.lineWidth = (w || 2) + 1.1; c.stroke(P(d)); c.strokeStyle = "#A8744A"; c.lineWidth = w || 2; c.stroke(P(d)); }
+  const F = {
+    apple: { face: { x: 0, y: 2.2, s: 1.12 }, ink: "#5A1226", draw(c) {
+      stem(c, "M0.2,-8.5 C0.2,-11.5 1,-13.5 2.4,-15");
+      leaf(c, "M2,-11.5 C4.5,-16.5 10.5,-16.5 12.5,-14 C10,-10 5,-9.5 2,-11.5 Z", "M3.5,-12 C6,-13.6 8.5,-14 10.8,-13.8");
+      shaded(c, P("M0,-9 C-5,-13.6 -14.5,-10.8 -14.5,0 C-14.5,8.8 -8,14 -3.6,14 C-1.9,14 -1.2,13.2 0,13.2 C1.2,13.2 1.9,14 3.6,14 C8,14 14.5,8.8 14.5,0 C14.5,-10.8 5,-13.6 0,-9 Z"), "#FF5F6E", "#E8405F", "#A81E3E", { hy: -6.2 });
+      c.strokeStyle = "#A81E3E"; c.lineWidth = 1.1; c.lineCap = "round"; c.stroke(P("M-2.6,-8.2 C-1.2,-7 1.2,-7 2.6,-8.2"));
+    } },
+    orange: { face: { x: 0, y: 2.4, s: 1.12 }, ink: "#5C2A08", draw(c) {
+      shaded(c, circ(0, 0.6, 14), "#FFAA3D", "#F58D20", "#B85A0A", { inner(c) { c.fillStyle = "rgba(190,95,10,0.5)"; for (const [x, y] of [[8, -4], [10.4, 2.5], [6.5, 9.5], [-9.5, 6.5], [-4.5, 11], [1.5, 11.8]]) ell(c, x, y, 0.65, 0.65); } });
+      leaf(c, "M1,-12.6 C3.5,-17.6 10,-17.4 11.8,-15 C9.2,-11.4 4.5,-11 1,-12.6 Z", "M2.6,-13.2 C5.2,-14.8 7.8,-15 10,-14.8");
+      c.fillStyle = "#35944A"; c.fill(P("M0,-15.4 L1.3,-13.6 L3.4,-13.3 L1.7,-12 L1.9,-10.2 L0,-11.2 L-1.9,-10.2 L-1.7,-12 L-3.4,-13.3 L-1.3,-13.6 Z"));
+    } },
+    banana: { face: { x: -3.6, y: 4.2, s: 0.86, r: 0.72 }, ink: "#5C3A08", draw(c) {
+      const body = P("M-13.2,-8 C-15.4,8.5 0.5,18 14.4,9.4 C16,8.3 15.5,5 13.6,4.7 C7,5.6 -0.5,1 -2.4,-9.2 C-2.9,-11.8 -5.6,-13 -8.6,-12.5 C-11.6,-12 -13.2,-10.4 -13.2,-8 Z");
+      shaded(c, body, "#FFE25C", null, "#B98A12", { noShine: true, inner(c) {
+        c.fillStyle = "#F7C431"; c.fill(P("M-13.5,-2 C-12,9 0,16.5 14.6,9.2 L16,12 L-2,19 L-17,6 Z"));
+        c.strokeStyle = "rgba(255,255,255,0.65)"; c.lineWidth = 1.7; c.lineCap = "round"; c.stroke(P("M-6.2,-8.4 C-5.2,-2.4 -1.6,2.6 4.6,5"));
+        c.fillStyle = "#8A5A3B"; c.fill(P("M-14,-9.4 C-13,-13.6 -5,-14.4 -2.2,-10.6 C-5.4,-12 -10,-11.6 -14,-9.4 Z")); c.fill(circ(15, 7.2, 2.1));
+      } });
+    } },
+    grape: { face: { x: 0, y: 1.6, s: 1.02 }, ink: "#2E1458", draw(c) {
+      stem(c, "M0,-9 C0,-12 0.6,-14 1.6,-15.4", 1.8);
+      leaf(c, "M1.6,-12.4 C4.2,-17 10.4,-16.8 12,-14.4 C9.4,-10.8 4.8,-10.6 1.6,-12.4 Z", "M3.2,-13 C5.6,-14.4 8,-14.6 10.2,-14.2");
+      const orbs = [[-8.2, -4.6], [8.2, -4.6], [0, -6.2], [-4.4, 3.4], [4.4, 3.4], [0, 10.2]];
+      c.fillStyle = "#5B33A8"; for (const [x, y] of orbs) ell(c, x, y, 6.45, 6.45);
+      for (const [x, y] of orbs) {
+        c.save(); c.translate(x, y);
+        shaded(c, circ(0, 0, 5.7), "#AC80F2", "#8E5FE2", "#6E44C2", { lx: -1.3, ly: -1.6, lr: 6, noShine: true, lw: 0.8 });
+        c.fillStyle = "rgba(255,255,255,0.6)"; ell(c, -2.1, -2.5, 1.5, 0.95, -0.6);
+        c.restore();
       }
-      c.fillStyle = "#2A1638"; c.strokeStyle = "#2A1638"; c.lineCap = "round";
-      c.beginPath(); c.arc(-3.8, 2.4, 1.2, 0, 6.2832); c.arc(3.8, 2.4, 1.2, 0, 6.2832); c.fill();
-      c.lineWidth = 1; c.beginPath(); c.moveTo(-1.6, 4.6); c.quadraticCurveTo(0, 6.4, 1.6, 4.6); c.stroke();
-    },
+    } },
+    strawberry: { face: { x: 0, y: 2.6, s: 1.05 }, ink: "#5A1230", draw(c) {
+      shaded(c, P("M0,14.6 C-6.5,13 -14.6,4.5 -14.2,-3.6 C-13.9,-9.6 -8,-11.6 0,-10.6 C8,-11.6 13.9,-9.6 14.2,-3.6 C14.6,4.5 6.5,13 0,14.6 Z"), "#FF7295", "#F1507B", "#B02A55", { hy: -5.4, inner(c) { c.fillStyle = "#FFE89A"; for (const [x, y] of [[-9.5, -2], [9.5, -2], [-7, 5.5], [7, 5.5], [0, 10.6], [-3.6, -4.6], [3.6, -4.6], [10.4, 3.4]]) ell(c, x, y, 0.75, 1.05); } });
+      const cap = P("M0,-14 L2.6,-11.6 L7.4,-13 L7,-9.6 L11.4,-8.4 L6.6,-6.4 L3.2,-8.6 L0,-6 L-3.2,-8.6 L-6.6,-6.4 L-11.4,-8.4 L-7,-9.6 L-7.4,-13 L-2.6,-11.6 Z");
+      c.fillStyle = "#6FD066"; c.fill(cap); c.strokeStyle = "#35944A"; c.lineWidth = 1.2; c.lineJoin = "round"; c.stroke(cap);
+    } },
+    cherry: { face: { x: -5.4, y: 5.6, s: 0.78 }, ink: "#4A0A1C", draw(c) {
+      stem(c, "M-5,-2.4 C-4,-8 -0.5,-12.5 3,-15", 1.5); stem(c, "M7.6,0.4 C7.4,-6 5.6,-11 3,-15", 1.5);
+      leaf(c, "M3,-14.8 C6,-18.4 12.2,-17.2 13.6,-14.2 C10.4,-11.4 5.6,-12 3,-14.8 Z");
+      c.save(); c.translate(7.6, 7.4); shaded(c, circ(0, 0, 7.2), "#F53E60", "#D7234C", "#8E1232", { lx: -1.8, ly: -2.2, lr: 7.8, hx: -2.6, hy: -3.4, hs: 0.55 }); c.restore();
+      c.save(); c.translate(-5.4, 5); shaded(c, circ(0, 0, 9), "#F53E60", "#D7234C", "#8E1232", { lx: -2.2, ly: -2.8, lr: 9.8, hx: -3.6, hy: -4.6, hs: 0.7 }); c.restore();
+    } },
+    kiwi: { face: { x: 0, y: 2.2, s: 1.05 }, ink: "#33260F", draw(c) {
+      shaded(c, circ(0, 0.4, 14), "#B88A58", null, "#6E4A28", { noShine: true });
+      shaded(c, circ(0, 0.4, 11.6), "#BDE45C", "#A2D23E", "#7FB02A", { lx: -2.6, ly: -3, lr: 12.6, hx: -5, hy: -5.8, hs: 0.8, lw: 0.9, inner(c) {
+        c.fillStyle = "#F6FBDD"; ell(c, 0, 0.4, 4.6, 4.6);
+        c.fillStyle = "#33260F"; for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + 0.2; ell(c, Math.cos(a) * 7.2, 0.4 + Math.sin(a) * 7.2, 0.55, 0.95, a + 1.57); }
+      } });
+    } },
+    mango: { face: { x: -0.6, y: 2.6, s: 1.08 }, ink: "#5C2A08", draw(c) {
+      stem(c, "M4.4,-11.6 C4.8,-13.4 5.8,-14.8 7,-15.6", 1.8);
+      leaf(c, "M5.4,-13.6 C8.4,-17.4 13.6,-16.4 14.6,-13.6 C11.6,-10.8 7.6,-11.4 5.4,-13.6 Z");
+      const body = P("M5.6,-12 C12.4,-10.6 15.4,-2.6 13.6,4.6 C11.8,11.4 5,14.6 -2.4,14.2 C-9.8,13.8 -14.8,8.4 -14.4,1.2 C-14,-5.6 -8.6,-10 -2.6,-11.2 C0.4,-11.8 3,-12.5 5.6,-12 Z");
+      const g = c.createLinearGradient(-12, 10, 12, -10); g.addColorStop(0, "#FFC83D"); g.addColorStop(0.55, "#FFB037"); g.addColorStop(1, "#FF7A50");
+      shaded(c, body, g, "rgba(226,94,40,0.4)", "#C2571A", { hy: -6 });
+    } },
+    coconut: { face: { x: 0, y: 3, s: 1.08 }, ink: "#2E1A0C", draw(c) {
+      shaded(c, circ(0, 0.4, 14), "#A87449", "#87583A", "#553420", { hs: 0.8, inner(c) {
+        c.strokeStyle = "rgba(85,52,32,0.55)"; c.lineWidth = 0.8; c.lineCap = "round";
+        for (const d of ["M-11,-5 l2,1.4", "M9,-7 l1.6,1.8", "M-8.5,8 l1.8,-1.2", "M7,9.6 l2,-0.8", "M-1,-11 l0.6,2", "M11.4,2 l-1.8,0.8", "M-12,2 l1.8,0.4"]) c.stroke(P(d));
+      } });
+      c.fillStyle = "#6FD066"; c.strokeStyle = "#35944A"; c.lineWidth = 1.1; c.lineJoin = "round";
+      for (const d of ["M0,-13 C-4,-17.6 -10,-16.6 -11.4,-13.6 C-7.4,-13.6 -3.4,-12.6 0,-13 Z", "M0,-13 C4,-17.6 10,-16.6 11.4,-13.6 C7.4,-13.6 3.4,-12.6 0,-13 Z"]) { const p = P(d); c.fill(p); c.stroke(p); }
+    } },
+    blueberry: { face: { x: 0, y: 3, s: 1.12 }, ink: "#16215E", draw(c) {
+      shaded(c, circ(0, 0.6, 14), "#6585F5", "#4A66DC", "#2C3F9E", { hy: -5.6 });
+      const cr = P("M0,-12.4 L1.5,-9.6 L4.6,-10.6 L3.4,-7.6 L6,-5.8 L2.8,-5.2 L0,-3.4 L-2.8,-5.2 L-6,-5.8 L-3.4,-7.6 L-4.6,-10.6 L-1.5,-9.6 Z");
+      c.fillStyle = "#34479F"; c.fill(cr);
+    } },
+    rock: { face: { x: 0, y: 2.6, s: 1.08 }, ink: "#3A4760", draw(c) {
+      shaded(c, P("M-4,-13.4 L6.4,-13 L13.4,-6.4 L14,4.6 L8.2,12.8 L-5.6,13.6 L-13.2,7 L-14,-4.4 Z"), "#BCC7D8", "#98A6BD", "#5D6C85", { hs: 0.8, inner(c) {
+        c.strokeStyle = "rgba(93,108,133,0.6)"; c.lineWidth = 0.9; c.lineCap = "round"; c.stroke(P("M5,-12.4 L3,-7.4 L6.4,-5")); c.stroke(P("M-12.6,5 L-8,7.6"));
+      } });
+    } },
+    star: { face: { x: 0, y: 1.8, s: 0.9 }, ink: "#6B4310", draw(c) {
+      const p = new Path2D();
+      for (let i = 0; i < 10; i++) { const a = -1.5708 + i * TAU / 10, r = i % 2 ? 7.6 : 14.6; p[i ? "lineTo" : "moveTo"](Math.cos(a) * r, 1 + Math.sin(a) * r); }
+      p.closePath();
+      c.lineJoin = "round"; c.strokeStyle = "#C98512"; c.lineWidth = 4.4; c.stroke(p); c.strokeStyle = "#FFD84D"; c.lineWidth = 2.2; c.stroke(p);
+      c.fillStyle = "#FFD84D"; c.fill(p);
+      c.save(); c.clip(p); c.fillStyle = "#FFBE2E"; const s = new Path2D(); s.rect(-20, -20, 40, 40); s.arc(-3, -3.6, 12.6, 0, TAU); c.fill(s, "evenodd");
+      c.fillStyle = "rgba(255,255,255,0.65)"; ell(c, -3.4, -5.4, 2.6, 1.4, -0.6); c.restore();
+    } },
   };
-  function sprite(type) {
-    if (sprites[type]) return sprites[type];
-    if (!draw[type] || typeof Path2D === "undefined") return null;
+  // ---- faces ----
+  // ex: { mode: idle|happy|big|pop|frozen|grumpy, blink: 0..1 (1 = open), lx, ly: look offset }
+  function drawFace(c, type, ex) {
+    const f = F[type]; if (!f) return;
+    ex = ex || {};
+    const mode = ex.mode || "idle", ink = f.ink, sp = 4.3;
+    c.save(); c.translate(f.face.x, f.face.y); c.rotate(f.face.r || 0); c.scale(f.face.s, f.face.s);
+    c.lineCap = "round"; c.lineJoin = "round";
+    if (mode !== "grumpy" && mode !== "frozen") { c.fillStyle = "rgba(255,105,140,0.42)"; ell(c, -sp - 2.5, 2.5, 1.9, 1.2); ell(c, sp + 2.5, 2.5, 1.9, 1.2); }
+    c.fillStyle = ink; c.strokeStyle = ink;
+    if (mode === "happy") {
+      c.lineWidth = 1.35; for (const x of [-sp, sp]) { c.beginPath(); c.arc(x, 1, 1.75, 3.5, 5.92); c.stroke(); }
+    } else if (mode === "pop") {
+      c.lineWidth = 1.3; c.stroke(P(`M${-sp - 1.5},-1.5 L${-sp + 1.3},0 L${-sp - 1.5},1.5 M${sp + 1.5},-1.5 L${sp - 1.3},0 L${sp + 1.5},1.5`));
+    } else if (mode === "frozen") {
+      c.lineWidth = 1.3; c.stroke(P(`M${-sp - 1.5},0 L${-sp + 1.5},0 M${sp - 1.5},0 L${sp + 1.5},0`));
+    } else {
+      const bl = ex.blink == null ? 1 : ex.blink, lx = ex.lx || 0, ly = ex.ly || 0, ry = Math.max(0.22, 1.95 * bl);
+      for (const x of [-sp, sp]) ell(c, x + lx, ly, 1.55, ry);
+      if (bl > 0.6) { c.fillStyle = "#fff"; for (const x of [-sp, sp]) ell(c, x + lx - 0.5, ly - 0.75, 0.6, 0.6); c.fillStyle = ink; }
+      if (mode === "grumpy") { c.lineWidth = 1.2; c.stroke(P(`M${-sp - 2},-3.4 L${-sp + 1.6},-2.2 M${sp + 2},-3.4 L${sp - 1.6},-2.2`)); }
+    }
+    // mouth
+    if (mode === "happy" || mode === "big") {
+      const m = P("M-2.9,2.9 L2.9,2.9 C2.7,7 -2.7,7 -2.9,2.9 Z");
+      c.fillStyle = "#8A2438"; c.fill(m); c.save(); c.clip(m); c.fillStyle = "#FF8FA8"; ell(c, 0, 6.6, 2, 1.5); c.restore();
+      c.lineWidth = 1; c.stroke(m);
+    } else if (mode === "pop") { c.fillStyle = "#8A2438"; ell(c, 0, 4.4, 1.5, 1.9); }
+    else if (mode === "frozen") { c.lineWidth = 1.1; c.stroke(P("M-2.4,4.2 L-1.2,3.4 L0,4.2 L1.2,3.4 L2.4,4.2")); }
+    else if (mode === "grumpy") { c.lineWidth = 1.2; c.stroke(P("M-2,4.8 Q0,3.2 2,4.8")); }
+    else { c.lineWidth = 1.25; c.stroke(P("M-2.1,3.1 Q0,5.6 2.1,3.1")); }
+    c.restore();
+  }
+  function make(type, withFace) {
     const cv = document.createElement("canvas"); cv.width = cv.height = U * 2 * PX;
     const c = cv.getContext("2d"); c.translate(U * PX, U * PX); c.scale(PX, PX);
-    draw[type](c);
-    return (sprites[type] = cv);
+    F[type].draw(c);
+    if (withFace) drawFace(c, type, null);
+    return cv;
   }
-  // Stamp `type` centred on (x, y) inside a bubble of radius r. Returns false if there is no art for it.
-  function stamp(ctx, type, x, y, r, sy) {
-    const sp = sprite(type); if (!sp) return false;
-    const u = (r / 20) * 0.95, w = U * 2 * u;
-    ctx.drawImage(sp, x - w / 2, y - (w * (sy || 1)) / 2, w, w * (sy || 1));
+  const ok = t => !!F[t] && typeof Path2D !== "undefined";
+  // Whole fruit with a resting face — used for icons and menus.
+  function sprite(type) { return ok(type) ? (baked[type] || (baked[type] = make(type, true))) : null; }
+  // Draw `type` centred on the current origin at ball radius r, with a live face.
+  function draw(ctx, type, r, ex) {
+    if (!ok(type)) return false;
+    const sp = bodies[type] || (bodies[type] = make(type, false));
+    const u = r / 14.2, w = U * 2 * u;
+    ctx.drawImage(sp, -w / 2, -w / 2, w, w);
+    ctx.save(); ctx.scale(u, u); drawFace(ctx, type, ex); ctx.restore();
     return true;
   }
-  return { stamp, sprite, has: t => !!draw[t] };
+  return { sprite, draw, has: ok };
 })();
 
 /* ---------------------- UI ICONS ----------------------
@@ -7471,7 +7616,7 @@ const UI_ICONS = (() => {
     "🎰": `<rect x="3" y="4" width="15" height="17" rx="2.6" fill="${CO}"/><rect x="5" y="8" width="11" height="6.5" rx="1.2" fill="${C}"/><path d="M8.7 8v6.500M12.3 8v6.5" ${st(1.2, N)}/><path d="M18 12h2.200V7.5" ${st(1.8, C)}/><circle cx="20.2" cy="6" r="1.9" fill="${A}"/><rect x="7" y="16.5" width="7" height="2" rx="1" fill="${N}"/>`,
   };
   const alias = { "💰": "🪙", "💸": "🪙", "🌟": "⭐", "↩": "↶", "🌼": "🏵", "📚": "📖", "⏰": "⏱", "❄": "🧊" };
-  const fruit = { "🍎": "apple", "🍌": "banana", "🍇": "grape", "🍊": "orange" };
+  const fruit = { "🍎": "apple", "🍌": "banana", "🍇": "grape", "🍊": "orange", "🍓": "strawberry", "🍒": "cherry", "🥝": "kiwi", "🥭": "mango", "🥥": "coconut", "🫐": "blueberry", "🪨": "rock" };
   const cache = {};
   function html(k) {
     if (cache[k]) return cache[k];
@@ -7554,12 +7699,10 @@ function drawBall(b) {
 
     ctx2d.save();
     ctx2d.globalAlpha = alpha;
-    ctx2d.font = `${Math.floor(visR * 2.0)}px serif`;
-    ctx2d.textAlign = "center";
-    ctx2d.textBaseline = "middle";
-    ctx2d.shadowColor = "rgba(255, 200, 80, 0.9)";
-    ctx2d.shadowBlur = 14 + pulse * 6;
-    ctx2d.fillText("⭐", b.x, b.y);
+    ctx2d.translate(b.x, b.y); ctx2d.rotate(Math.sin(age * 2.1) * 0.14);
+    if (!FRUIT_ART.draw(ctx2d, "star", visR * 1.15, { mode: "happy" })) {
+      ctx2d.font = `${Math.floor(visR * 2.0)}px serif`; ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle"; ctx2d.fillText("⭐", 0, 0);
+    }
     ctx2d.restore();
     return;
   }
@@ -7584,133 +7727,87 @@ function drawBall(b) {
   const sqAlong = 1 - sq;       // compression along impact normal
   const sqPerp = 1 + sq * 0.7;  // stretch perpendicular (less than 1:1 for nice cartoon look)
 
+  const kind = b.blocked ? "rock" : b.type;
+  // Wobble: fruit lean into their sideways motion and sway a little at rest.
+  if (b._ph == null) b._ph = Math.random() * 10;
+  const lean = Math.max(-0.42, Math.min(0.42, (b.vx || 0) * 0.0022));
+  b._tilt = (b._tilt || 0) + (lean - (b._tilt || 0)) * 0.12;
+  const tilt = b._tilt + Math.sin(now / 950 + b._ph * 3) * 0.035;
+
   ctx2d.save();
   ctx2d.globalAlpha = alpha;
 
-  // ----- soft lantern glow behind each bubble -----
-  if (!b.blocked) {
-    ctx2d.save();
-    ctx2d.globalAlpha = alpha * 0.2;
-    ctx2d.fillStyle = b.color;
-    ctx2d.beginPath(); ctx2d.arc(b.x, b.y, rr + Math.max(3, rr * 0.22), 0, Math.PI * 2); ctx2d.fill();
-    ctx2d.restore();
-  }
-  // ----- ground shadow (unaffected by squash, but tracks horizontal stretch) -----
-  ctx2d.save();
-  ctx2d.fillStyle = "rgba(8,12,30,0.22)";
+  // ----- ground shadow -----
+  ctx2d.fillStyle = "rgba(53,80,122,0.16)";
   ctx2d.beginPath();
-  // shadow widens slightly when the ball is squashed against the ground (squashAngle ~ vertical)
   const shadowWStretch = 1 + Math.abs(sq) * Math.abs(Math.sin(ang)) * 0.6;
-  ctx2d.ellipse(b.x, b.y + rr * 0.85, rr * 0.85 * shadowWStretch, rr * 0.25, 0, 0, Math.PI * 2);
+  ctx2d.ellipse(b.x, b.y + rr * 0.9, rr * 0.8 * shadowWStretch, rr * 0.2, 0, 0, Math.PI * 2);
   ctx2d.fill();
-  ctx2d.restore();
 
-  // ----- pulsing rim for explosive grapes (grape cluster-bomb power) -----
-  // Red for regular; gold for SUPER explosive (T5 grape power)
+  // ----- halo: chained (white-gold), freshly merged (flash), or merged-and-waiting (soft gold pulse) -----
+  if (!b.popping && (inChain || mergeFlash > 0 || b.size > 1)) {
+    const pulse = (Math.sin(now / 220 + b._ph) + 1) * 0.5;
+    const hr = rr * (inChain ? 1.5 : 1.34 + pulse * 0.08);
+    const ha = inChain ? 0.95 : Math.max(mergeFlash, 0.42 + pulse * 0.2);
+    const halo = ctx2d.createRadialGradient(b.x, b.y, rr * 0.7, b.x, b.y, hr);
+    halo.addColorStop(0, inChain || mergeFlash > 0.3 ? `rgba(255,255,255,${ha})` : `rgba(255,214,90,${ha})`);
+    halo.addColorStop(1, inChain ? "rgba(255,236,150,0)" : "rgba(255,214,90,0)");
+    ctx2d.fillStyle = halo;
+    ctx2d.beginPath(); ctx2d.arc(b.x, b.y, hr, 0, Math.PI * 2); ctx2d.fill();
+  }
+
+  // ----- pulsing rim for explosive grapes (red; gold for the super version) -----
   if (b.isExplosive && !b.popping) {
     const pulse = (Math.sin(now / 180) + 1) * 0.5;
-    ctx2d.save();
-    if (b.isSuperExplosive) {
-      ctx2d.strokeStyle = `rgba(255, 215, 60, ${0.85 + pulse * 0.15})`;
-      ctx2d.lineWidth = 4 + pulse * 2;
-      ctx2d.shadowColor = "rgba(255, 180, 40, 1)";
-      ctx2d.shadowBlur = 14 + pulse * 14;
-    } else {
-      ctx2d.strokeStyle = `rgba(255, 80, 80, ${0.7 + pulse * 0.25})`;
-      ctx2d.lineWidth = 3 + pulse * 2;
-      ctx2d.shadowColor = "rgba(255, 60, 40, 0.8)";
-      ctx2d.shadowBlur = 10 + pulse * 10;
-    }
-    ctx2d.beginPath();
-    ctx2d.arc(b.x, b.y, rr + 4, 0, Math.PI * 2);
-    ctx2d.stroke();
-    ctx2d.restore();
+    ctx2d.strokeStyle = b.isSuperExplosive ? `rgba(255,190,40,${0.85 + pulse * 0.15})` : `rgba(255,80,96,${0.75 + pulse * 0.25})`;
+    ctx2d.lineWidth = 3 + pulse * 2.5;
+    ctx2d.beginPath(); ctx2d.arc(b.x, b.y, rr + 3 + pulse * 2, 0, Math.PI * 2); ctx2d.stroke();
   }
 
-  // ----- transform into squash-space and draw the ball -----
-  // rotate(ang)·scale·rotate(-ang) is a DIRECTIONAL squash: the circle still deforms into an
-  // ellipse along `ang`, but the local frame stays screen-aligned — so the highlight/specular
-  // (all drawn upper-right in local space) stays anchored to the light source instead of
-  // swinging around the ball as the squash axis changes. Kills the resting-fruit "shimmer".
+  // ----- squash space: the fruit deforms along the impact axis, then leans -----
   ctx2d.translate(b.x, b.y);
   ctx2d.rotate(ang);
   ctx2d.scale(sqAlong, sqPerp);
   ctx2d.rotate(-ang);
 
-  // selection / merged glow (drawn through transform; using shadowBlur which is in screen space)
   if (inChain) {
-    ctx2d.shadowColor = "rgba(255,235,140,0.9)";
-    ctx2d.shadowBlur = 20;
-  } else if (b.size > 1) {
-    const pulse = (Math.sin(now / 220) + 1) * 0.5;
-    ctx2d.shadowColor = `rgba(255,215,80,${0.5 + pulse * 0.3})`;
-    ctx2d.shadowBlur = 10 + pulse * 8 + b.size;
-  }
-  if (mergeFlash > 0) {
-    ctx2d.shadowColor = `rgba(255,255,180,${mergeFlash})`;
-    ctx2d.shadowBlur = 30 * mergeFlash;
+    ctx2d.lineWidth = Math.max(2.5, rr * 0.13);
+    ctx2d.strokeStyle = "#FFFFFF";
+    ctx2d.beginPath(); ctx2d.arc(0, 0, rr * 1.1, 0, Math.PI * 2); ctx2d.stroke();
   }
 
-  let baseColor = b.color;
-  let hiColor = b.hi;
-  if (b.blocked) {
-    baseColor = "#4a4a4a";
-    hiColor = "#9a9a9a";
+  ctx2d.rotate(tilt);
+  // Face: blink on each fruit's own clock, glance toward the finger while dragging.
+  const ex = { mode: "idle", blink: 1, lx: 0, ly: 0 };
+  if (b.popping) ex.mode = "pop";
+  else if (b.blocked) ex.mode = "grumpy";
+  else if (b.lockCount > 0) ex.mode = "frozen";
+  else if (inChain) ex.mode = "happy";
+  else if (b.size >= 5) ex.mode = "big";
+  const bt = (now / 1000 + b._ph * 1.7) % (3.4 + (b._ph % 2.5));
+  if (bt < 0.14) ex.blink = Math.abs(bt - 0.07) / 0.07;
+  if (state.pointer && state.pointer.active) {
+    const dx = state.pointer.x - b.x, dy = state.pointer.y - b.y, d = Math.hypot(dx, dy) || 1;
+    ex.lx = (dx / d) * 0.6; ex.ly = (dy / d) * 0.5;
   }
-
-  // Main ball — light source is upper-right (matches the sun position in the scene)
-  const grad = ctx2d.createRadialGradient(
-    rr * 0.35, -rr * 0.4, rr * 0.1,
-    0, 0, rr
-  );
-  grad.addColorStop(0, hiColor);
-  grad.addColorStop(1, baseColor);
-  ctx2d.fillStyle = grad;
-  ctx2d.beginPath();
-  ctx2d.arc(0, 0, rr, 0, Math.PI * 2);
-  ctx2d.fill();
-
-  // Selection: a soft white ring — just enough to mark the chained fruit. The warm glow above +
-  // the gentle pulse do most of the work, so this stays subtle (no dimming of the others).
-  if (inChain) {
-    ctx2d.lineWidth = Math.max(2, rr * 0.06);
-    ctx2d.strokeStyle = "rgba(255,255,255,0.8)";
-    ctx2d.beginPath(); ctx2d.arc(0, 0, rr * 0.96, 0, Math.PI * 2); ctx2d.stroke();
+  if (!FRUIT_ART.draw(ctx2d, kind, rr, ex)) {
+    const grad = ctx2d.createRadialGradient(-rr * 0.35, -rr * 0.4, rr * 0.1, 0, 0, rr);
+    grad.addColorStop(0, b.hi); grad.addColorStop(1, b.color);
+    ctx2d.fillStyle = grad; ctx2d.beginPath(); ctx2d.arc(0, 0, rr, 0, Math.PI * 2); ctx2d.fill();
+    ctx2d.font = `${Math.floor(rr * 1.1)}px serif`; ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle";
+    ctx2d.fillText(b.emoji, 0, rr * 0.05);
   }
+  ctx2d.rotate(-tilt);
 
-  ctx2d.shadowBlur = 0;
-  ctx2d.shadowColor = "transparent";
-
-  // One soft highlight arc — the bubble is a calm backdrop for the drawn fruit inside it.
-  ctx2d.strokeStyle = b.blocked ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.6)";
-  ctx2d.lineWidth = Math.max(1.5, rr * 0.1);
-  ctx2d.lineCap = "round";
-  ctx2d.beginPath();
-  ctx2d.arc(0, 0, rr * 0.74, Math.PI * 1.08, Math.PI * 1.42);
-  ctx2d.stroke();
-
-  // Ice tint overlay for locked fruits (still within squash transform)
+  // Ice block around locked fruit
   if (b.lockCount > 0) {
-    ctx2d.fillStyle = "rgba(160, 220, 255, 0.55)";
-    ctx2d.beginPath();
-    ctx2d.arc(0, 0, rr, 0, Math.PI * 2);
-    ctx2d.fill();
-  }
-
-  ctx2d.restore();
-
-  // ----- emoji is drawn in world space (NOT inside the squash transform)
-  // so it doesn't smear awkwardly. We DO scale it a tiny bit with squash to feel cohesive.
-  let emoji = b.emoji;
-  if (b.blocked) emoji = "🪨";
-  const emojiScale = 1 - Math.abs(sq) * 0.15;
-  ctx2d.save();
-  ctx2d.globalAlpha = alpha;
-  if (b.blocked || !FRUIT_ART.stamp(ctx2d, b.type, b.x, b.y, rr, emojiScale)) {
-    ctx2d.font = `${Math.floor(rr * 1.1 * emojiScale)}px serif`;
-    ctx2d.textAlign = "center";
-    ctx2d.textBaseline = "middle";
-    ctx2d.fillText(emoji, b.x, b.y + rr * 0.05);
+    ctx2d.fillStyle = "rgba(170,225,255,0.36)";
+    ctx2d.strokeStyle = "rgba(255,255,255,0.95)"; ctx2d.lineWidth = Math.max(2, rr * 0.1);
+    ctx2d.beginPath(); ctx2d.arc(0, 0, rr * 1.04, 0, Math.PI * 2); ctx2d.fill(); ctx2d.stroke();
+    ctx2d.strokeStyle = "#7FC4F0"; ctx2d.lineWidth = Math.max(1, rr * 0.05);
+    ctx2d.beginPath(); ctx2d.arc(0, 0, rr * 1.04 + Math.max(1.5, rr * 0.07), 0, Math.PI * 2); ctx2d.stroke();
+    ctx2d.strokeStyle = "rgba(255,255,255,0.9)"; ctx2d.lineWidth = Math.max(2, rr * 0.11); ctx2d.lineCap = "round";
+    ctx2d.beginPath(); ctx2d.arc(0, 0, rr * 0.78, Math.PI * 1.1, Math.PI * 1.36); ctx2d.stroke();
   }
   ctx2d.restore();
 
@@ -7720,13 +7817,13 @@ function drawBall(b) {
     ctx2d.save();
     ctx2d.globalAlpha = alpha;
     const fs = Math.max(11, Math.min(rr * 0.62, R * 1.1));
-    ctx2d.font = `900 ${Math.floor(fs)}px "Baloo 2", "Nunito", sans-serif`;
+    ctx2d.font = `700 ${Math.floor(fs)}px "Fredoka", "Baloo 2", "Nunito", sans-serif`;
     ctx2d.textAlign = "center";
     ctx2d.textBaseline = "middle";
     const tx = b.x + rr * 0.56, ty = b.y + rr * 0.58;
     ctx2d.lineJoin = "round";
     ctx2d.lineWidth = Math.max(3, fs * 0.28);
-    ctx2d.strokeStyle = "rgba(40,30,60,0.85)";
+    ctx2d.strokeStyle = "#35507A";
     ctx2d.strokeText(_showSize, tx, ty);
     ctx2d.fillStyle = _showSize >= 10 ? "#ffe066" : "#fff";
     ctx2d.fillText(_showSize, tx, ty);
@@ -7748,7 +7845,7 @@ function drawBall(b) {
     ctx2d.lineWidth = 2;
     ctx2d.stroke();
     ctx2d.fillStyle = "#fff";
-    ctx2d.font = `900 ${Math.floor(br * 1.4)}px "Baloo 2", "Nunito", sans-serif`;
+    ctx2d.font = `700 ${Math.floor(br * 1.4)}px "Fredoka", "Baloo 2", "Nunito", sans-serif`;
     ctx2d.textAlign = "center";
     ctx2d.textBaseline = "middle";
     ctx2d.fillText(b.lockCount, bx, by);
