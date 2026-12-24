@@ -3434,6 +3434,28 @@
   .hsSub.warn { color: #FFC2B4; }
   #overlayStand { margin: -8px auto 14px; font-weight: 800; font-size: 14px; color: var(--ld-ink); opacity: 0.95; }
   #overlayStand .ico { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
+
+  /* Stand as the home centerpiece + customer orders */
+  #homeAfkCard { margin: 18px 0 0 !important; border-radius: 18px !important; }
+  .hsScene { aspect-ratio: 280 / 126; overflow: hidden; }
+  .heroFruits.homeHidden + #playBtn { margin-top: 22px; }
+  .hsScene svg { width: 100%; height: 100%; display: block; }
+  #homeAfkCard > .hsBody { padding: 8px 12px 10px; border-top: 1px solid rgba(255,255,255,0.14); }
+  #overlayStand { display: block; font-family: inherit; cursor: pointer; border: 1px solid rgba(255,217,138,0.55); border-radius: 999px; padding: 7px 16px;
+    background: rgba(242,183,107,0.16); color: #FFE2AE; box-shadow: 0 3px 0 rgba(10,14,34,0.35); white-space: nowrap; max-width: 100%; }
+  #overlayStand.pulse { animation: standPulse 1.1s ease-in-out infinite; background: rgba(242,183,107,0.32); }
+  #overlayStand:active { transform: translateY(2px); box-shadow: none; }
+  .orderLine { display: flex; align-items: center; gap: 7px; margin-top: 6px; padding: 4px 9px 4px 4px; border-radius: 999px; font-weight: 900; font-size: 13px; line-height: 1;
+    background: rgba(242,183,107,0.14); border: 1px solid rgba(255,217,138,0.5); color: var(--ld-ink); white-space: nowrap; }
+  .orderLine .olTag { font-size: 10px; letter-spacing: 1px; color: var(--ld-night); background: #F2B76B; border-radius: 999px; padding: 4px 8px; }
+  .orderLine .olText .ico, .orderLine .olPay .ico { width: 1.25em; height: 1.25em; vertical-align: -0.28em; }
+  .orderLine .olBar { flex: 1; min-width: 20px; height: 7px; border-radius: 99px; background: rgba(14,18,40,0.62); overflow: hidden; }
+  .orderLine .olBar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(180deg, #FFDFA8, #F2B76B 55%, #E49C4C); transition: width 0.25s; }
+  .orderLine .olPay { color: #FFD98A; }
+  .orderLine.done { background: linear-gradient(180deg, #FFDFA8, #F2B76B); color: var(--ld-night); animation: goalChipPop 0.5s ease-out; }
+  .orderLine.done .olTag { background: var(--ld-night); color: #FFD98A; }
+  .orderLine.fresh { animation: orderIn 0.4s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes orderIn { 0% { transform: translateX(-14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 </style>
 </head>
 <body>
@@ -3510,7 +3532,7 @@
     <p id="overlaySub">The monkey is full.</p>
     <div id="overlayStars"></div>
     <div id="overlayUnlock"></div>
-    <div id="overlayStand"></div>
+    <button id="overlayStand" type="button"></button>
     <div class="btnRow">
       <button class="nextBtn altBtn" id="backToLevelsBtn">Levels</button>
       <button class="nextBtn" id="nextBtn">Next Level →</button>
@@ -3529,6 +3551,7 @@
     </div>
     <h2>Select a Level</h2>
     <div class="hubSubBar">
+      <button class="loadoutOpenBtn" id="standSelectBtn" type="button">🧺 Fruit Stand</button>
       <button class="loadoutOpenBtn" id="loadoutOpenBtn" type="button">🧺 Edit Loadout</button>
       <button class="loadoutOpenBtn" id="fruitSkillsBtn" type="button">🍌 Fruit Skills</button>
       <button class="loadoutOpenBtn" id="skillTreeBtn" type="button">⭐ Skill Tree</button>
@@ -3546,6 +3569,7 @@
       <span>🍎</span><span>🍌</span><span>🍇</span><span>🍊</span>
     </div>
     <button id="playBtn" type="button"><span class="playMain">PLAY</span><span class="playSub" id="playSub"></span></button>
+    <div id="homeAfkCard"></div>
     <div class="homeModeGrid">
       <button class="homeModeBtn" id="upgradesHomeBtn" type="button" data-unlock="2"><span class="hmIcon">🛠️</span><span class="hmLabel">Upgrades</span></button>
       <button class="homeModeBtn" id="cosmeticsHomeBtn" type="button" data-unlock="4"><span class="hmIcon">🎨</span><span class="hmLabel">Cosmetics</span></button>
@@ -3555,7 +3579,6 @@
       <button class="homeModeBtn" id="prestigeHomeBtn" type="button" data-unlock="12"><span class="hmIcon">✨</span><span class="hmLabel">Prestige</span></button>
     </div>
     <div id="homeStreakCard"></div>
-    <div id="homeAfkCard"></div>
     <div id="homeGoalsCard"></div>
     <div id="homeDailyCard"></div>
     <div class="homeFooterRow">
@@ -4683,6 +4706,7 @@ function startLevel(i, fromPlayer = false) {
   state._scoreDoneNoted = false;
   state._lastChanceNoted = false;
   state.standHaul = {};
+  state.order = null; state.ordersDone = 0; state.orderCoins = 0;
   // Fail conditions: a hard chain cap (all levels) + a countdown (boss/timed levels). Endless never
   // fails this way. Reset the per-level win/lose flags so a fresh attempt isn't instantly resolved.
   state._completed = false;
@@ -4740,6 +4764,7 @@ function startLevel(i, fromPlayer = false) {
     // Explain any new mechanic on this board (boss / frozen / explosive / rock / star), once each.
     setTimeout(checkBoardTutorials, 800);
   }
+  setTimeout(() => { if (state.levelInProgress && !state.order && !state.ordersDone) standNewOrder(); }, 900);
 }
 
 /* ---------------------- UI RENDERING ---------------------- */
@@ -4757,8 +4782,10 @@ function renderObjectivePanel(lv) {
       <span class="barText">0 / ${fmtShort(lv.targetScore)}</span>
     </div>
     ${(lv.goals && lv.goals.length && !state._startingEndless) ? `<div class="goalChips" id="goalChips"><span class="goalChipsLabel">Goals</span>${lv.goals.map((g, gi) => goalChipHtml(g, gi)).join("")}</div>` : ""}
+    <div class="orderLine" id="orderLine" style="display:none"></div>
     <div class="movesLine" id="movesLine"></div>
   `;
+  standRenderOrder();
   updateObjectiveBars();
 }
 
@@ -8883,7 +8910,7 @@ function showLevelSelect() {
   const gachaBtn = document.getElementById("gachaBtn");
   if (gachaBtn) gachaBtn.style.display = gachaUnlocked() ? "" : "none";
   const _hasGems = (data.gems || 0) > 0 || (data.prestige || 0) > 0;
-  const _show = { loadoutOpenBtn: gachaUnlocked(), fruitSkillsBtn: _hasGems, skillTreeBtn: featureOpen(4), skipWorldBtn: (data.prestige || 0) > 0 };
+  const _show = { standSelectBtn: featureOpen(1), loadoutOpenBtn: gachaUnlocked(), fruitSkillsBtn: _hasGems, skillTreeBtn: featureOpen(4), skipWorldBtn: (data.prestige || 0) > 0 };
   for (const id in _show) { const el = document.getElementById(id); if (el) el.style.display = _show[id] ? "" : "none"; }
   const _sub = overlay.querySelector(".hubSubBar"); if (_sub) _sub.style.display = Object.values(_show).some(Boolean) ? "" : "none";
   const _gp = overlay.querySelector(".gemPill"); if (_gp) _gp.style.display = _hasGems ? "" : "none";
@@ -9753,6 +9780,8 @@ const TUTORIAL_TIPS = {
 /* ---------------------- FEATURE-UNLOCK TUTORIALS ---------------------- */
 // A reusable once-per-feature popup so every feature is explained the moment it's unlocked.
 const FEATURE_TUTORIALS = {
+  orders: { icon: "🧺", title: "Customer Orders",
+    body: "A customer wants fruit! <b>Pop the fruit shown</b> to fill the order. Each order pays <b>coins to your stand</b>, then a new one arrives." },
   stand: { icon: "🧺", title: "Your Fruit Stand",
     body: "Fruit you pop in levels is <b>stocked here</b>. Customers buy it, even while you are away. <b>Collect</b> the coins and upgrade your stalls." },
   gacha: { icon: "🎰", title: "Gacha Unlocked!",
@@ -9783,7 +9812,7 @@ function featureOpen(n) {
 }
 // What clearing your Nth level opens — shown on the win screen so progress always pays out something.
 const UNLOCKS = {
-  1: "Fruit powers", 2: "Fruit Stand and Upgrades", 3: "Hint and Undo", 4: "Cosmetics and Skill Tree", 5: "Daily goals",
+  1: "Fruit Stand and Fruit Powers", 2: "Upgrades", 3: "Hint and Undo", 4: "Cosmetics and Skill Tree", 5: "Daily goals",
   6: "Endless mode and Shuffle", 8: "Pets and Power Start", 10: "Season Pass", 12: "Prestige"
 };
 const BOOSTER_UNLOCK = { hint: 3, undo: 3, shuffle: 6, prepower: 8 };
@@ -9820,6 +9849,7 @@ function checkBoardTutorials() {
   if (document.getElementById("featureTutOverlay").classList.contains("active")) return;
   const lv = LEVELS[state.level % LEVELS.length];
   const has = (fn) => state.balls.some(b => !b.popping && !b._merging && fn(b));
+  if (state.order && !featureTutSeen("orders")) return showFeatureTutorial("orders");
   if (lv.boss && !featureTutSeen("boss")) return showFeatureTutorial("boss");
   if (featureOpen(3) && !featureTutSeen("boosters")) return showFeatureTutorial("boosters");
   if (lv.goals && lv.goals.length && !featureTutSeen("goals")) return showFeatureTutorial("goals");
@@ -10320,8 +10350,54 @@ function standSettle(now = Date.now()) {
 // Fruit popped during a level goes to the stand when the level ends (half on a loss).
 function standNoteHaul(type, size) {
   if (!state.standHaul) state.standHaul = {};
-  const id = standStallOf(type);
-  state.standHaul[id] = (state.standHaul[id] || 0) + Math.max(1, Math.round(size || 1));
+  const id = standStallOf(type), n = Math.max(1, Math.round(size || 1));
+  state.standHaul[id] = (state.standHaul[id] || 0) + n;
+  const o = state.order;
+  if (o && o.type === type && state.levelInProgress) {
+    o.have += n;
+    if (o.have >= o.n) standOrderDone(); else standRenderOrder();
+  }
+}
+// Customer orders: a small side goal that keeps changing during a level. Filling one pays coins
+// into the stand's till and brings the next, slightly bigger, order.
+function standNewOrder() {
+  state.order = null;
+  if (!featureOpen(1)) return standRenderOrder();
+  const lv = LEVELS[state.level % LEVELS.length];
+  let types = [...new Set((state.balls || []).filter(b => b && !b.isPowerup && !b.blocked && FRUIT_BY_TYPE[b.type]).map(b => b.type))];
+  if (!types.length) types = (lv.allowedTypes || ["apple", "banana", "grape", "orange"]).slice();
+  const prev = state._lastOrderType;
+  if (types.length > 1) types = types.filter(t => t !== prev);
+  const type = types[Math.floor(Math.random() * types.length)];
+  const k = state.ordersDone || 0, lvl = state.endless ? 10 : state.level;
+  const n = 6 + Math.min(10, Math.floor(lvl / 2)) + k * 4;
+  const reward = Math.round((8 + n * 1.5) * (1 + 0.04 * lvl));
+  state._lastOrderType = type;
+  state.order = { type, n, have: 0, reward };
+  standRenderOrder(true);
+}
+function standOrderDone() {
+  const o = state.order; if (!o) return;
+  const d = Save.load(); standOf(d).till += o.reward; Save.save(d);
+  state.ordersDone = (state.ordersDone || 0) + 1;
+  state.orderCoins = (state.orderCoins || 0) + o.reward;
+  Stats.bump("ordersFilled");
+  Sound.play("rainbow");
+  const el = document.getElementById("orderLine");
+  if (el) { el.classList.add("done"); el.innerHTML = `<span class="olTag">ORDER DONE</span><span class="olText">+${o.reward} 🪙 to your stand</span>`; }
+  state.order = null;
+  setTimeout(() => { if (state.levelInProgress && !state.order) standNewOrder(); }, 1300);
+}
+function standRenderOrder(fresh) {
+  const el = document.getElementById("orderLine");
+  if (!el) return;
+  const o = state.order;
+  el.style.display = o ? "" : "none";
+  if (!o) return;
+  el.classList.remove("done");
+  const f = FRUIT_BY_TYPE[o.type];
+  el.innerHTML = `<span class="olTag">ORDER</span><span class="olText">${f ? f.emoji : ""} ${Math.min(o.have, o.n)}/${o.n}</span><span class="olBar"><i style="width:${Math.min(100, o.have / o.n * 100)}%"></i></span><span class="olPay">+${o.reward} 🪙</span>`;
+  if (fresh) { el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh"); }
 }
 function standBankHaul(mult = 1) {
   const haul = state.standHaul; state.standHaul = null;
@@ -10342,9 +10418,12 @@ function standBankHaul(mult = 1) {
 function standResultLine(added) {
   const el = document.getElementById("overlayStand");
   if (!el) return;
-  const show = featureOpen(2) && added >= 0;
+  const show = featureOpen(1) && added >= 0;
   el.style.display = show ? "" : "none";
-  if (show) el.textContent = added > 0 ? `🧺 +${added} fruit sent to your stand` : "🧺 Stand crates are full";
+  const oc = state.orderCoins || 0, od = state.ordersDone || 0;
+  if (show) el.textContent = (added > 0 ? `🧺 +${added} fruit` : "🧺 Crates full") + (od ? ` · ${od} order${od > 1 ? "s" : ""} +${oc} 🪙` : "") + " › Stand";
+  el.classList.toggle("pulse", show && !featureTutSeen("stand"));
+  state.order = null;
 }
 function standCollect(fromEl) {
   standSettle();
@@ -10409,11 +10488,11 @@ function standSceneSig(s, data) {
   return [s.rank, s.helpers.cashier > 0, s.helpers.lanterns, s.helpers.sign, s.helpers.crates, data.pet && data.pet.equipped,
     standShownStalls(s).map(st => Math.ceil(Math.min(1, s.stock[st.id] / cap) * 5)).join("")].join("|");
 }
-function standSceneSVG(s, data) {
+function standSceneSVG(s, data, pfx = "", box = "0 0 360 236") {
   const rank = s.rank, cap = standCap(s), stalls = standShownStalls(s);
   const [a1, a2] = STAND_AWNINGS[rank] || STAND_AWNINGS[0];
   const img = t => { const sp = typeof FRUIT_ART !== "undefined" && FRUIT_ART.sprite(t); return sp ? sp.toDataURL("image/png") : null; };
-  let o = `<svg viewBox="0 0 360 236" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>
+  let o = `<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>
     <linearGradient id="stSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27305E"/><stop offset="0.55" stop-color="#5A4F8C"/><stop offset="0.86" stop-color="#E5917F"/><stop offset="1" stop-color="#F6C48A"/></linearGradient>
     <linearGradient id="stGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3766"/><stop offset="1" stop-color="#23264C"/></linearGradient>
     <radialGradient id="stGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity="0.55"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
@@ -10503,7 +10582,7 @@ function standSceneSVG(s, data) {
   if (s.helpers.sign > 0) for (const x of [104, 256]) o += `<circle class="standBulb" cx="${x}" cy="35.5" r="3" fill="#FFD98A"/>`;
   const pet = typeof equippedPet === "function" ? equippedPet() : null;
   if (pet) o += `<text x="289" y="145" text-anchor="middle" font-size="19">${pet.emoji}</text>`;
-  return (o + "</svg>");
+  return (o + "</svg>").replace(/\bst(Sky|Ground|Glow|Wood|Top|Shade)\b/g, pfx + "st$1");
 }
 
 /* ---- stand screen ---- */
@@ -10697,6 +10776,18 @@ function hideStand() {
   showHomeScreen();
 }
 document.getElementById("standBackBtn").addEventListener("click", hideStand);
+document.getElementById("overlayStand").addEventListener("click", () => {
+  state._failed = false;
+  const ov = document.getElementById("overlay"), card = ov.querySelector(".overlayCard");
+  if (card) card.classList.remove("failed");
+  document.getElementById("nextBtn").textContent = "Next Level →";
+  ov.classList.remove("active");
+  showStand();
+});
+document.getElementById("standSelectBtn").addEventListener("click", () => {
+  document.getElementById("selectOverlay").classList.remove("active");
+  showStand();
+});
 document.getElementById("standCollectBtn").addEventListener("click", (ev) => { if (standCollect(ev.currentTarget)) standRenderNumbers(), standRenderRows(); });
 
 // Home card (uses the slot of the old AFK card)
@@ -10708,10 +10799,17 @@ function renderHomeAfkCard() {
   const data = Save.load(), s = standOf(data);
   const till = Math.floor(s.till), total = Math.floor(standStockTotal(s));
   const sub = total >= 1 ? `${total.toLocaleString()} fruit in stock` : "Out of fruit — play to restock";
-  card.innerHTML = `<div class="hsAwning"></div><div class="hsBody"><div class="standIcon">🧺</div>
-    <div class="hsInfo"><div class="hsTitle">FRUIT STAND</div><div class="hsAmt">${till > 0 ? "+" + till.toLocaleString() + " 🪙" : "Open"}</div>
+  const sig = "h" + standSceneSig(s, data);
+  let art = card.querySelector(".hsScene");
+  if (!art || art.dataset.sig !== sig) {
+    card.innerHTML = `<div class="hsScene" data-noico="1"></div><div class="hsBody"></div>`;
+    art = card.querySelector(".hsScene"); art.dataset.sig = sig;
+    art.innerHTML = standSceneSVG(s, data, "h", "40 74 280 126");
+  }
+  card.querySelector(".hsBody").innerHTML = `<div class="hsInfo"><div class="hsTitle">${STAND_RANKS[s.rank].name.toUpperCase()}</div>
+    <div class="hsAmt">${till > 0 ? "+" + till.toLocaleString() + " 🪙" : (total >= 1 ? "Open" : "Sold out")}</div>
     <div class="hsSub${total >= 1 ? "" : " warn"}">${sub}</div></div>
-    <button class="standBtn small${till > 0 ? " pulse" : ""}" id="homeStandBtn" type="button">${till > 0 ? "COLLECT" : "VISIT"}</button></div>`;
+    <button class="standBtn small${till > 0 ? " pulse" : ""}" id="homeStandBtn" type="button">${till > 0 ? "COLLECT" : "VISIT"}</button>`;
   card.onclick = (ev) => {
     if (ev.target.closest("#homeStandBtn") && till > 0) { standCollect(null); renderHomeAfkCard(); return; }
     _goFromHomeTo(showStand);
@@ -11376,9 +11474,10 @@ function applyHomeUnlocks() {
   });
   const grid = document.querySelector("#homeOverlay .homeModeBtn[data-unlock]");
   if (grid && grid.parentElement) grid.parentElement.classList.toggle("homeHidden", !featureOpen(2));
-  for (const [id, n] of [["achievementsHomeBtn", 3], ["profileHomeBtn", 3], ["codexHomeBtn", 3], ["homeStreakCard", 2], ["homeAfkCard", 2]]) {
+  for (const [id, n] of [["achievementsHomeBtn", 3], ["profileHomeBtn", 3], ["codexHomeBtn", 3], ["homeStreakCard", 2], ["homeAfkCard", 1]]) {
     const el = document.getElementById(id); if (el) el.classList.toggle("homeHidden", !featureOpen(n));
   }
+  { const hf = document.querySelector("#homeOverlay .heroFruits"); if (hf) hf.classList.toggle("homeHidden", featureOpen(1)); }
   // Daily goal/challenge cards only once the basics are learned
   const early = cleared < 5 && (data.prestige || 0) === 0;
   for (const id of ["homeGoalsCard", "homeDailyCard"]) {
